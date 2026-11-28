@@ -116,7 +116,7 @@ function annam_car_rental_get_routes_raw() {
 				'16-cho'         => 6984000,
 				'29-cho'         => 11900000,
 				'45-cho'         => 14280000,
-				'limousine-9-11' => 7480000,
+				'limousine-9-11' => 8000000,
 			),
 		),
 		array(
