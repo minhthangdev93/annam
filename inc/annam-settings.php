@@ -521,6 +521,7 @@ function annam_settings_render_admin_page() {
 
 		<div id="annam-tab-panel-slider" class="annam-admin-tab-panel"<?php echo 'slider' === $tab ? '' : ' hidden'; ?>>
 			<p class="description"><?php echo esc_html__( 'Thêm ảnh và nội dung cho từng slide. Chỉ slide bật hiển thị và có ảnh desktop hợp lệ mới xuất hiện trên trang chủ.', 'generatepress_child' ); ?></p>
+			<p class="description"><?php echo esc_html__( 'Ảnh desktop khuyến nghị 1920×650 px (tỷ lệ khung hero). Ảnh mobile tùy chọn — để trống sẽ dùng ảnh desktop (khung mobile thấp hơn nên nên crop riêng).', 'generatepress_child' ); ?></p>
 			<p class="description"><?php echo esc_html__( 'Để hero slider tự chuyển slide, cần ít nhất 2 slide đang bật và có ảnh desktop.', 'generatepress_child' ); ?></p>
 
 			<form method="post" action="<?php echo esc_url( add_query_arg( 'tab', 'slider', $base ) ); ?>" id="annam-home-sliders-form">

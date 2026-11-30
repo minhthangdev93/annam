@@ -139,8 +139,8 @@ $slider_uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero
 									class="annam-home-hero__slide-img"
 									src="<?php echo esc_url( $d_src ); ?>"
 									alt="<?php echo esc_attr( $alt ); ?>"
-									width="1600"
-									height="900"
+									width="1920"
+									height="650"
 									sizes="100vw"
 									decoding="<?php echo $is_first ? 'sync' : 'async'; ?>"
 									<?php echo $is_first ? ' fetchpriority="high"' : ' loading="lazy"'; ?>
@@ -153,8 +153,8 @@ $slider_uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero
 									class="annam-home-hero__slide-img"
 									src="<?php echo esc_url( $d_src ); ?>"
 									alt="<?php echo esc_attr( $alt ); ?>"
-									width="1600"
-									height="900"
+									width="1920"
+									height="650"
 									sizes="100vw"
 									decoding="<?php echo $is_first ? 'sync' : 'async'; ?>"
 									<?php echo $is_first ? ' fetchpriority="high"' : ' loading="lazy"'; ?>
@@ -165,8 +165,8 @@ $slider_uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero
 								class="annam-home-hero__slide-img"
 								src="<?php echo esc_url( $d_src ); ?>"
 								alt="<?php echo esc_attr( $alt ); ?>"
-								width="1600"
-								height="900"
+								width="1920"
+								height="650"
 								sizes="100vw"
 								decoding="<?php echo $is_first ? 'sync' : 'async'; ?>"
 								<?php echo $is_first ? ' fetchpriority="high"' : ' loading="lazy"'; ?>

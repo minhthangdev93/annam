@@ -5,8 +5,9 @@
  */
 
 .annam-home-top {
+	/* Desktop khớp ảnh admin 1920×650; mobile giữ khung thấp hơn (ảnh mobile / crop). */
+	--annam-home-hero-aspect: 1920 / 650;
 	--annam-home-hero-height-mobile: clamp(180px, 34vw, 240px);
-	--annam-home-hero-height-desktop: clamp(460px, 42vw, 560px);
 	--annam-home-hero-caption-offset: clamp(40px, 7vw, 56px);
 	--annam-home-hero-card-radius: var(--component-card-radius);
 	--annam-home-hero-card-radius-tight: var(--component-card-radius-tight);
@@ -153,7 +154,7 @@
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
-	object-position: 50% 42%;
+	object-position: 50% 50%;
 }
 
 .annam-home-hero__slide picture {
@@ -354,21 +355,25 @@
 	}
 }
 
-/* --- Desktop (≥769px): hero cao, nút điều hướng, card chồng mép dưới --- */
+/* --- Desktop (≥769px): hero theo 1920×650, nút điều hướng; danh mục tách dưới slider --- */
 @media (min-width: 769px) {
 	.annam-home-top {
 		margin-bottom: var(--section-space-default);
 	}
 
-	.annam-home-hero__slider {
-		min-height: 460px;
+	.annam-home-hero {
+		height: auto;
 	}
 
-	.annam-home-hero,
-	.annam-home-hero__slider,
+	.annam-home-hero__slider {
+		height: auto;
+		min-height: 0;
+		aspect-ratio: var(--annam-home-hero-aspect);
+	}
+
 	.annam-home-hero__track,
 	.annam-home-hero__slide {
-		height: var(--annam-home-hero-height-desktop);
+		height: 100%;
 	}
 
 	.annam-home-hero__nav {
@@ -386,7 +391,7 @@
 		margin-right: auto;
 		padding-left: var(--layout-gutter);
 		padding-right: var(--layout-gutter);
-		margin-top: clamp(-3rem, -8vw, -2.1rem);
+		margin-top: var(--space-5, 1.5rem);
 	}
 
 	.annam-home-categories__inner {
