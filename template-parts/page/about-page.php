@@ -215,7 +215,7 @@ $annam_about_print_icon = static function ( $id ) {
 					<?php endif; ?>
 				</div>
 				<div class="annam-about-who__media">
-					<img src="<?php echo esc_url( $intro_side ); ?>" alt="" width="640" height="480" loading="lazy" decoding="async" class="annam-about-who__img" />
+					<img src="<?php echo esc_url( $intro_side ); ?>" alt="<?php echo esc_attr__( 'Đội ngũ và dịch vụ An Nam Discovery', 'generatepress_child' ); ?>" width="640" height="480" loading="lazy" decoding="async" class="annam-about-who__img" />
 				</div>
 			</div>
 		</div>
@@ -272,7 +272,7 @@ $annam_about_print_icon = static function ( $id ) {
 					<div class="annam-about-service-card">
 						<div class="annam-about-service-card__visual" aria-hidden="true">
 							<?php if ( ! empty( $svc['image_url'] ) ) : ?>
-								<img src="<?php echo esc_url( $svc['image_url'] ); ?>" alt="" class="annam-about-service-card__visual-img" width="480" height="240" loading="lazy" decoding="async" />
+								<img src="<?php echo esc_url( $svc['image_url'] ); ?>" alt="<?php echo esc_attr( ! empty( $svc['title'] ) ? (string) $svc['title'] : __( 'Dịch vụ An Nam Discovery', 'generatepress_child' ) ); ?>" class="annam-about-service-card__visual-img" width="480" height="240" loading="lazy" decoding="async" />
 							<?php endif; ?>
 						</div>
 						<h3 class="annam-about-service-card__title"><?php echo esc_html( $svc['title'] ); ?></h3>

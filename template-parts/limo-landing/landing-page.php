@@ -36,6 +36,14 @@ if ( has_post_thumbnail() ) {
 }
 ?>
 <article class="annam-limo-landing">
+	<?php
+	/**
+	 * Top flyer banner (chữ trong ảnh) — tắt mặc định để first viewport giống Cabin (H1 HTML + form).
+	 * Bật lại: add_filter( 'annam_limo_landing_show_top_banner', '__return_true' );
+	 */
+	$show_top_banner = (bool) apply_filters( 'annam_limo_landing_show_top_banner', false );
+	?>
+	<?php if ( $show_top_banner ) : ?>
 	<div class="annam-limo-banner">
 		<?php
 		if ( function_exists( 'annam_limo_landing_print_image' ) ) {
@@ -53,6 +61,39 @@ if ( has_post_thumbnail() ) {
 		}
 		?>
 	</div>
+	<?php endif; ?>
+
+	<?php if ( ! empty( $secs['anchor_nav'] ) && ! empty( $config['anchors'] ) ) : ?>
+	<?php
+	$anchor_icons = array(
+		'gia-ve'      => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
+		'lich-xe'     => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+		'diem-don'    => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
+		'chinh-sach'  => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.8 6.8-7 9-4.2-2.2-7-4.8-7-9V6l7-3z"/></svg>',
+		'thanh-toan'  => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M7 12h.01M17 12h.01"/></svg>',
+		'anh-xe'      => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="m4 16 4.2-3.2L12 15l3.2-2.6L20 16"/></svg>',
+		'doi-ngu'     => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="2.4"/><circle cx="16" cy="9" r="2"/><path d="M4.5 17.5c.4-2.2 2.2-3.5 4.5-3.5s4.1 1.3 4.5 3.5"/><path d="M13.2 17.5c.3-1.6 1.5-2.7 3-2.7 1.4 0 2.5.9 2.9 2.2"/></svg>',
+		'faq'         => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.6a2.5 2.5 0 1 1 3.3 2.4c-.8.4-1.3.9-1.3 1.7"/><path d="M12 16.6h.01"/></svg>',
+	);
+	?>
+	<nav class="annam-limo-anchors" aria-label="<?php esc_attr_e( 'Mục trên trang', 'generatepress_child' ); ?>">
+		<div class="annam-limo-container">
+			<ul class="annam-limo-anchors__list">
+				<?php foreach ( $config['anchors'] as $anchor ) : ?>
+					<?php $anchor_id = isset( $anchor['id'] ) ? (string) $anchor['id'] : ''; ?>
+					<li>
+						<a href="#<?php echo esc_attr( $anchor_id ); ?>">
+							<?php if ( isset( $anchor_icons[ $anchor_id ] ) ) : ?>
+								<span class="annam-limo-anchors__icon" aria-hidden="true"><?php echo $anchor_icons[ $anchor_id ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
+							<?php endif; ?>
+							<span><?php echo esc_html( $anchor['label'] ); ?></span>
+						</a>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+		</div>
+	</nav>
+	<?php endif; ?>
 
 	<?php if ( ! empty( $secs['hero'] ) ) : ?>
 	<section class="annam-limo-hero">
@@ -88,38 +129,6 @@ if ( has_post_thumbnail() ) {
 			</div>
 		</div>
 	</section>
-	<?php endif; ?>
-
-	<?php if ( ! empty( $secs['anchor_nav'] ) && ! empty( $config['anchors'] ) ) : ?>
-	<?php
-	$anchor_icons = array(
-		'gia-ve'      => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
-		'lich-xe'     => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
-		'diem-don'    => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg>',
-		'chinh-sach'  => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.8 6.8-7 9-4.2-2.2-7-4.8-7-9V6l7-3z"/></svg>',
-		'thanh-toan'  => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/><path d="M7 12h.01M17 12h.01"/></svg>',
-		'anh-xe'      => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="m4 16 4.2-3.2L12 15l3.2-2.6L20 16"/></svg>',
-		'doi-ngu'     => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="2.4"/><circle cx="16" cy="9" r="2"/><path d="M4.5 17.5c.4-2.2 2.2-3.5 4.5-3.5s4.1 1.3 4.5 3.5"/><path d="M13.2 17.5c.3-1.6 1.5-2.7 3-2.7 1.4 0 2.5.9 2.9 2.2"/></svg>',
-		'faq'         => '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M9.5 9.6a2.5 2.5 0 1 1 3.3 2.4c-.8.4-1.3.9-1.3 1.7"/><path d="M12 16.6h.01"/></svg>',
-	);
-	?>
-	<nav class="annam-limo-anchors" aria-label="<?php esc_attr_e( 'Mục trên trang', 'generatepress_child' ); ?>">
-		<div class="annam-limo-container">
-			<ul class="annam-limo-anchors__list">
-				<?php foreach ( $config['anchors'] as $anchor ) : ?>
-					<?php $anchor_id = isset( $anchor['id'] ) ? (string) $anchor['id'] : ''; ?>
-					<li>
-						<a href="#<?php echo esc_attr( $anchor_id ); ?>">
-							<?php if ( isset( $anchor_icons[ $anchor_id ] ) ) : ?>
-								<span class="annam-limo-anchors__icon" aria-hidden="true"><?php echo $anchor_icons[ $anchor_id ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?></span>
-							<?php endif; ?>
-							<span><?php echo esc_html( $anchor['label'] ); ?></span>
-						</a>
-					</li>
-				<?php endforeach; ?>
-			</ul>
-		</div>
-	</nav>
 	<?php endif; ?>
 
 	<?php if ( ! empty( $secs['pricing'] ) ) : ?>

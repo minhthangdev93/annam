@@ -39,7 +39,7 @@ $date_display = get_the_date();
 		<?php if ( $img_html ) : ?>
 			<?php echo $img_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image. ?>
 		<?php elseif ( $img_url ) : ?>
-			<img class="annam-blog-card__image" src="<?php echo esc_url( $img_url ); ?>" alt="" loading="lazy" width="1200" height="675" decoding="async" />
+			<img class="annam-blog-card__image" src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $title ); ?>" loading="lazy" width="1200" height="675" decoding="async" />
 		<?php else : ?>
 			<span class="annam-blog-card__image annam-blog-card__image--placeholder" role="img" aria-label="<?php echo esc_attr( $title ); ?>"></span>
 		<?php endif; ?>

@@ -92,7 +92,8 @@ if ( empty( $hero_blocks ) ) {
 	return;
 }
 
-$slider_uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero-' ) : ( 'annam-home-hero-' . uniqid() );
+$slider_uid     = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero-' ) : ( 'annam-home-hero-' . uniqid() );
+$home_h1_printed = false;
 ?>
 <section class="annam-home-top" aria-label="<?php echo esc_attr__( 'Giới thiệu và danh mục tour', 'generatepress_child' ); ?>">
 	<div class="annam-home-hero">
@@ -177,7 +178,11 @@ $slider_uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero
 							<div class="annam-home-hero__caption">
 								<div class="annam-home-hero__caption-inner annam-container grid-container grid-parent">
 									<?php if ( '' !== (string) $block['title'] ) : ?>
-										<h2 class="annam-home-hero__caption-title"><?php echo esc_html( (string) $block['title'] ); ?></h2>
+										<?php
+										$title_tag = ! $home_h1_printed ? 'h1' : 'h2';
+										$home_h1_printed = true;
+										?>
+										<<?php echo tag_escape( $title_tag ); ?> class="annam-home-hero__caption-title"><?php echo esc_html( (string) $block['title'] ); ?></<?php echo tag_escape( $title_tag ); ?>>
 									<?php endif; ?>
 									<?php if ( '' !== (string) $block['description'] ) : ?>
 										<p class="annam-home-hero__caption-desc"><?php echo nl2br( esc_html( (string) $block['description'] ) ); ?></p>
@@ -213,6 +218,9 @@ $slider_uid = function_exists( 'wp_unique_id' ) ? wp_unique_id( 'annam-home-hero
 				<?php endforeach; ?>
 			</div>
 		</div>
+		<?php if ( ! $home_h1_printed ) : ?>
+			<h1 class="screen-reader-text"><?php echo esc_html__( 'An Nam Discovery — Tour du lịch, vé xe Cabin VIP, limousine & thuê xe', 'generatepress_child' ); ?></h1>
+		<?php endif; ?>
 	</div>
 
 	<div class="annam-home-cards annam-home-categories">

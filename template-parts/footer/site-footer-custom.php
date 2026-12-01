@@ -239,7 +239,7 @@ if ( $show_ecosystem && function_exists( 'annam_ecosystem_get_section_html' ) ) 
 	<div class="annam-site-footer__bottom">
 		<div class="annam-site-footer__inner annam-site-footer__inner--bottom">
 			<p class="annam-site-footer__copyright">
-				<?php echo esc_html__( 'Copyright © 2026 Annam Discovery Theme. All Rights Reserved.', 'generatepress_child' ); ?>
+				<?php echo esc_html__( 'Copyright © 2026 An Nam Discovery. All Rights Reserved.', 'generatepress_child' ); ?>
 			</p>
 		</div>
 	</div>
