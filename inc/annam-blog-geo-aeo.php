@@ -60,7 +60,35 @@ function annam_blog_author_profile( $user_id = null ) {
 }
 
 /**
- * Tách FAQ từ HTML nội dung bài (H2 FAQ + H3 câu hỏi, hoặc strong “Trả lời nhanh”).
+ * Chuẩn hoá 1 cặp FAQ (bỏ rác / quá ngắn).
+ *
+ * @param string $question Question.
+ * @param string $answer   Answer.
+ * @return array{question:string,answer:string}|null
+ */
+function annam_blog_normalize_faq_pair( $question, $answer ) {
+	$q = trim( wp_strip_all_tags( (string) $question ) );
+	$a = trim( wp_strip_all_tags( (string) $answer ) );
+	$a = preg_replace( '/^(Trả lời nhanh\s*:\s*)/iu', '', $a );
+	$a = trim( (string) $a );
+	$q = preg_replace( '/\s+/u', ' ', $q );
+	$a = preg_replace( '/\s+/u', ' ', $a );
+
+	if ( '' === $q || strlen( $a ) < 20 ) {
+		return null;
+	}
+	if ( preg_match( '/^(FAQ|Câu hỏi thường gặp|Hỏi đáp|Câu hỏi nhanh)\b/iu', $q ) ) {
+		return null;
+	}
+
+	return array(
+		'question' => $q,
+		'answer'   => $a,
+	);
+}
+
+/**
+ * Tách FAQ từ HTML nội dung bài (H2 FAQ + H3, strong Q&A, hoặc “Trả lời nhanh”).
  *
  * @param string $html Post content HTML.
  * @return array<int,array{question:string,answer:string}>
@@ -72,48 +100,108 @@ function annam_blog_extract_faq_items_from_html( $html ) {
 	}
 
 	$items = array();
+	$push  = static function ( $q, $a ) use ( &$items ) {
+		$pair = annam_blog_normalize_faq_pair( $q, $a );
+		if ( $pair ) {
+			$items[] = $pair;
+		}
+	};
 
-	// Pattern A: H2 chứa FAQ rồi các H3 là câu hỏi, paragraph sau là trả lời.
-	if ( preg_match( '/<h2\b[^>]*>[\s\S]*?\bFAQ\b[\s\S]*?<\/h2>/iu', $html, $hm, PREG_OFFSET_CAPTURE ) ) {
+	$faq_h2 = '/<h2\b[^>]*>[\s\S]*?(?:\bFAQ\b|Câu hỏi thường gặp|Câu hỏi nhanh|Hỏi đáp|Giải đáp)[\s\S]*?<\/h2>/iu';
+
+	// Pattern A: H2 FAQ/Hỏi đáp + H3 câu hỏi.
+	if ( preg_match( $faq_h2, $html, $hm, PREG_OFFSET_CAPTURE ) ) {
 		$start = (int) $hm[0][1] + strlen( $hm[0][0] );
 		$chunk = substr( $html, $start );
-		// Cắt trước H2 tiếp theo nếu có.
 		if ( preg_match( '/<h2\b/i', $chunk, $nx, PREG_OFFSET_CAPTURE ) ) {
 			$chunk = substr( $chunk, 0, (int) $nx[0][1] );
 		}
 
 		if ( preg_match_all( '/<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/iu', $chunk, $matches, PREG_SET_ORDER ) ) {
 			foreach ( $matches as $m ) {
-				$q = trim( wp_strip_all_tags( $m[1] ) );
-				$a = trim( wp_strip_all_tags( $m[2] ) );
-				$a = preg_replace( '/^(Trả lời nhanh\s*:\s*)/iu', '', $a );
-				$a = trim( (string) $a );
-				if ( '' === $q || strlen( $a ) < 20 ) {
-					continue;
+				$push( $m[1], $m[2] );
+			}
+		}
+
+		// Pattern A2: trong khối FAQ, <p><strong>Q?</strong></p><p>A</p> hoặc Q+A cùng 1 <p>.
+		if ( empty( $items ) ) {
+			if ( preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>\s*<p\b[^>]*>([\s\S]*?)<\/p>/iu', $chunk, $pairs, PREG_SET_ORDER ) ) {
+				foreach ( $pairs as $p ) {
+					$q = trim( wp_strip_all_tags( $p[1] ) );
+					if ( ! preg_match( '/\?\s*$/u', $q ) && ! preg_match( '/\b(không|sao|gì|nào|bao lâu|có nên)\b/iu', $q ) ) {
+						continue;
+					}
+					$push( $q, $p[2] );
 				}
-				$items[] = array(
-					'question' => $q,
-					'answer'   => $a,
-				);
+			}
+			if ( empty( $items ) && preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/p>/iu', $chunk, $pairs, PREG_SET_ORDER ) ) {
+				foreach ( $pairs as $p ) {
+					$q = trim( wp_strip_all_tags( $p[1] ) );
+					$a = trim( wp_strip_all_tags( $p[2] ) );
+					if ( strlen( $a ) < 20 ) {
+						continue;
+					}
+					if ( ! preg_match( '/\?\s*$/u', $q ) && ! preg_match( '/\b(không|sao|gì|nào|bao lâu|có nên)\b/iu', $q ) ) {
+						continue;
+					}
+					$push( $q, $a );
+				}
 			}
 		}
 	}
 
-	// Pattern B: fallback — các đoạn mở đầu bằng “Trả lời nhanh” gắn với heading trước đó.
-	if ( empty( $items ) && preg_match_all( '/<(h2|h3)\b[^>]*>([\s\S]*?)<\/\1>[\s\S]*?<p\b[^>]*>\s*(?:<strong>)?\s*Trả lời nhanh\s*:?\s*(?:<\/strong>)?\s*([\s\S]*?)<\/p>/iu', $html, $pairs, PREG_SET_ORDER ) ) {
+	// Pattern B: “Trả lời nhanh” sau H2/H3 — cả trong <p> hoặc <strong> trần.
+	if ( empty( $items ) && preg_match_all( '/<(h2|h3)\b[^>]*>([\s\S]*?)<\/\1>([\s\S]*?)(?=<(?:h2|h3)\b|$)/iu', $html, $blocks, PREG_SET_ORDER ) ) {
+		foreach ( $blocks as $b ) {
+			$q = $b[2];
+			$body = $b[3];
+			if ( ! preg_match( '/Trả lời nhanh\s*:?/iu', $body ) ) {
+				continue;
+			}
+			if ( preg_match( '/(?:<p\b[^>]*>\s*)?(?:<strong>)?\s*Trả lời nhanh\s*:?\s*(?:<\/strong>)?\s*([\s\S]*?)(?:<\/p>|<h2\b|<h3\b|$)/iu', $body, $am ) ) {
+				$push( $q, $am[1] );
+			}
+		}
+	}
+
+	// Pattern C: cụm ≥3 H3 kết thúc bằng ? (FAQ box không có H2 FAQ).
+	if ( empty( $items ) && preg_match_all( '/<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|<h2\b|$)/iu', $html, $matches, PREG_SET_ORDER ) ) {
+		$cluster = array();
+		foreach ( $matches as $m ) {
+			$q = trim( wp_strip_all_tags( $m[1] ) );
+			if ( preg_match( '/\?\s*$/u', $q ) ) {
+				$pair = annam_blog_normalize_faq_pair( $q, $m[2] );
+				if ( $pair ) {
+					$cluster[] = $pair;
+				}
+			} else {
+				if ( count( $cluster ) >= 3 ) {
+					$items = $cluster;
+					break;
+				}
+				$cluster = array();
+			}
+		}
+		if ( empty( $items ) && count( $cluster ) >= 3 ) {
+			$items = $cluster;
+		}
+	}
+
+	// Pattern D: toàn bài — <p><strong>Q?</strong></p><p>A</p> (≥3 cặp).
+	if ( empty( $items ) && preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>\s*<p\b[^>]*>([\s\S]*?)<\/p>/iu', $html, $pairs, PREG_SET_ORDER ) ) {
+		$tmp = array();
 		foreach ( $pairs as $p ) {
-			$q = trim( wp_strip_all_tags( $p[2] ) );
-			$a = trim( wp_strip_all_tags( $p[3] ) );
-			if ( '' === $q || strlen( $a ) < 20 ) {
+			$q = trim( wp_strip_all_tags( $p[1] ) );
+			if ( ! preg_match( '/\?\s*$/u', $q ) ) {
 				continue;
 			}
-			if ( preg_match( '/^FAQ\b/iu', $q ) ) {
-				continue;
+			$pair = annam_blog_normalize_faq_pair( $q, $p[2] );
+			if ( $pair ) {
+				$tmp[] = $pair;
 			}
-			$items[] = array(
-				'question' => $q,
-				'answer'   => $a,
-			);
+		}
+		if ( count( $tmp ) >= 3 ) {
+			$items = $tmp;
 		}
 	}
 
