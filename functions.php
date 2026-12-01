@@ -13,6 +13,7 @@ require_once get_stylesheet_directory() . '/inc/annam-settings.php';
 require_once get_stylesheet_directory() . '/inc/security-hardening.php';
 require_once get_stylesheet_directory() . '/inc/annam-homepage-schema.php';
 require_once get_stylesheet_directory() . '/inc/seo-rank-math-annam.php';
+require_once get_stylesheet_directory() . '/inc/annam-blog-geo-aeo.php';
 require_once get_stylesheet_directory() . '/inc/annam-design-system.php';
 require_once get_stylesheet_directory() . '/inc/performance-hooks.php';
 require_once get_stylesheet_directory() . '/inc/blog-archive.php';

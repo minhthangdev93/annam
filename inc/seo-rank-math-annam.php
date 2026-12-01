@@ -103,6 +103,21 @@ function annam_seo_rank_math_json_ld( $data, $jsonld ) {
 		$is_org = in_array( 'Organization', $types, true );
 
 		if ( $is_org ) {
+			// Luôn dùng tên thương hiệu công khai (tránh lộ site title kỹ thuật).
+			$p['name'] = 'An Nam Discovery';
+			if ( empty( $p['url'] ) && function_exists( 'annam_schema_brand_url' ) ) {
+				$p['url'] = annam_schema_brand_url();
+			}
+			if ( empty( $p['logo'] ) && function_exists( 'annam_schema_logo_url' ) ) {
+				$logo = annam_schema_logo_url();
+				if ( $logo ) {
+					$p['logo'] = array(
+						'@type' => 'ImageObject',
+						'url'   => $logo,
+					);
+				}
+			}
+
 			if ( empty( $p['sameAs'] ) || ! is_array( $p['sameAs'] ) ) {
 				$p['sameAs'] = annam_seo_default_same_as_urls();
 			} else {

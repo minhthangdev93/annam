@@ -26,8 +26,12 @@ if ( function_exists( 'generate_get_schema_type' ) && 'microdata' === generate_g
 				<div class="annam-single-post__content">
 					<div class="entry-content annam-single-entry-content"<?php echo $itemprop; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 						<?php
-						$raw  = get_post_field( 'post_content', get_the_ID() );
-						$html = apply_filters( 'the_content', $raw );
+						$post_id = get_the_ID();
+						$raw     = get_post_field( 'post_content', $post_id );
+						$html    = apply_filters( 'the_content', $raw );
+						if ( function_exists( 'annam_blog_maybe_prepend_answer_box' ) ) {
+							$html = annam_blog_maybe_prepend_answer_box( $html, (int) $post_id );
+						}
 						if ( function_exists( 'annam_single_insert_cta_into_html' ) ) {
 							$html = annam_single_insert_cta_into_html( $html );
 						}
@@ -46,6 +50,12 @@ if ( function_exists( 'generate_get_schema_type' ) && 'microdata' === generate_g
 				</div>
 			</div>
 		</div>
+
+		<?php
+		if ( function_exists( 'annam_blog_render_author_box' ) ) {
+			annam_blog_render_author_box();
+		}
+		?>
 
 		<?php get_template_part( 'template-parts/single/single-related' ); ?>
 		<?php get_template_part( 'template-parts/single/single-tour-categories' ); ?>
