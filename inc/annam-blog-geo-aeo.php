@@ -385,6 +385,122 @@ function annam_blog_maybe_prepend_answer_box( $html, $post_id ) {
 }
 
 /**
+ * REST: backfill Rank Math description/title khi trống (AEO snippet).
+ * POST /wp-json/annam/v1/seo-backfill  { "limit": 40 }
+ * Chỉ user edit_posts.
+ */
+function annam_blog_seo_backfill_register_rest() {
+	register_rest_route(
+		'annam/v1',
+		'/seo-backfill',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => static function () {
+				return current_user_can( 'edit_posts' );
+			},
+			'callback'            => 'annam_blog_seo_backfill_callback',
+			'args'                => array(
+				'limit' => array(
+					'type'    => 'integer',
+					'default' => 40,
+					'minimum' => 1,
+					'maximum' => 100,
+				),
+			),
+		)
+	);
+}
+add_action( 'rest_api_init', 'annam_blog_seo_backfill_register_rest' );
+
+/**
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function annam_blog_seo_backfill_callback( WP_REST_Request $request ) {
+	$limit = (int) $request->get_param( 'limit' );
+	if ( $limit < 1 ) {
+		$limit = 40;
+	}
+
+	$q = new WP_Query(
+		array(
+			'post_type'              => 'post',
+			'post_status'            => 'publish',
+			'posts_per_page'         => $limit,
+			'orderby'                => 'modified',
+			'order'                  => 'DESC',
+			'no_found_rows'          => true,
+			'ignore_sticky_posts'    => true,
+			'update_post_term_cache' => false,
+		)
+	);
+
+	$updated = array();
+	foreach ( $q->posts as $post ) {
+		$id = (int) $post->ID;
+		$desc = (string) get_post_meta( $id, 'rank_math_description', true );
+		$title_meta = (string) get_post_meta( $id, 'rank_math_title', true );
+		$focus = (string) get_post_meta( $id, 'rank_math_focus_keyword', true );
+		$changed = array();
+
+		if ( '' === trim( $desc ) ) {
+			$summary = annam_blog_get_answer_summary( $id );
+			$summary = preg_replace( '/\s+/u', ' ', $summary );
+			$summary = trim( (string) $summary );
+			if ( function_exists( 'mb_substr' ) ) {
+				$summary = mb_substr( $summary, 0, 158 );
+			} else {
+				$summary = substr( $summary, 0, 158 );
+			}
+			if ( '' !== $summary ) {
+				update_post_meta( $id, 'rank_math_description', $summary );
+				$changed['description'] = $summary;
+			}
+		}
+
+		if ( '' === trim( $title_meta ) ) {
+			$t = wp_strip_all_tags( get_the_title( $id ) );
+			if ( '' !== $t ) {
+				update_post_meta( $id, 'rank_math_title', $t . ' | An Nam Discovery' );
+				$changed['title'] = $t . ' | An Nam Discovery';
+			}
+		}
+
+		if ( '' === trim( $focus ) ) {
+			$t = wp_strip_all_tags( get_the_title( $id ) );
+			// Lấy cụm ngắn làm focus (bỏ dấu hỏi đuôi).
+			$fk = preg_replace( '/[?？].*$/u', '', $t );
+			$fk = trim( (string) $fk );
+			if ( function_exists( 'mb_substr' ) ) {
+				$fk = mb_substr( $fk, 0, 60 );
+			} else {
+				$fk = substr( $fk, 0, 60 );
+			}
+			if ( '' !== $fk ) {
+				update_post_meta( $id, 'rank_math_focus_keyword', $fk );
+				$changed['focus_keyword'] = $fk;
+			}
+		}
+
+		if ( ! empty( $changed ) ) {
+			$updated[] = array(
+				'id'      => $id,
+				'slug'    => $post->post_name,
+				'changed' => $changed,
+			);
+		}
+	}
+
+	return rest_ensure_response(
+		array(
+			'scanned' => count( $q->posts ),
+			'updated' => count( $updated ),
+			'items'   => $updated,
+		)
+	);
+}
+
+/**
  * Render author trust box sau nội dung.
  */
 function annam_blog_render_author_box() {
