@@ -402,9 +402,15 @@ function annam_blog_seo_backfill_register_rest() {
 			'args'                => array(
 				'limit' => array(
 					'type'    => 'integer',
-					'default' => 40,
+					'default' => 50,
 					'minimum' => 1,
 					'maximum' => 100,
+				),
+				'page'  => array(
+					'type'    => 'integer',
+					'default' => 1,
+					'minimum' => 1,
+					'maximum' => 50,
 				),
 			),
 		)
@@ -422,14 +428,17 @@ function annam_blog_seo_backfill_callback( WP_REST_Request $request ) {
 		$limit = 40;
 	}
 
+	$page = max( 1, (int) $request->get_param( 'page' ) );
+
 	$q = new WP_Query(
 		array(
 			'post_type'              => 'post',
 			'post_status'            => 'publish',
 			'posts_per_page'         => $limit,
-			'orderby'                => 'modified',
-			'order'                  => 'DESC',
-			'no_found_rows'          => true,
+			'paged'                  => $page,
+			'orderby'                => 'ID',
+			'order'                  => 'ASC',
+			'no_found_rows'          => false,
 			'ignore_sticky_posts'    => true,
 			'update_post_term_cache' => false,
 		)
@@ -493,9 +502,11 @@ function annam_blog_seo_backfill_callback( WP_REST_Request $request ) {
 
 	return rest_ensure_response(
 		array(
-			'scanned' => count( $q->posts ),
-			'updated' => count( $updated ),
-			'items'   => $updated,
+			'scanned'  => count( $q->posts ),
+			'updated'  => count( $updated ),
+			'page'     => $page,
+			'max_pages'=> (int) $q->max_num_pages,
+			'items'    => $updated,
 		)
 	);
 }
