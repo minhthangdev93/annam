@@ -109,43 +109,58 @@ function annam_blog_extract_faq_items_from_html( $html ) {
 
 	$faq_h2 = '/<h2\b[^>]*>[\s\S]*?(?:\bFAQ\b|Câu hỏi thường gặp|Câu hỏi nhanh|Hỏi đáp|Giải đáp)[\s\S]*?<\/h2>/iu';
 
-	// Pattern A: H2 FAQ/Hỏi đáp + H3 câu hỏi.
-	if ( preg_match( $faq_h2, $html, $hm, PREG_OFFSET_CAPTURE ) ) {
-		$start = (int) $hm[0][1] + strlen( $hm[0][0] );
-		$chunk = substr( $html, $start );
-		if ( preg_match( '/<h2\b/i', $chunk, $nx, PREG_OFFSET_CAPTURE ) ) {
-			$chunk = substr( $chunk, 0, (int) $nx[0][1] );
-		}
-
-		if ( preg_match_all( '/<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/iu', $chunk, $matches, PREG_SET_ORDER ) ) {
-			foreach ( $matches as $m ) {
-				$push( $m[1], $m[2] );
+	// Pattern A: duyệt mọi H2 FAQ/Hỏi đáp (không chỉ cái đầu) + H3 hoặc strong Q&A.
+	if ( preg_match_all( $faq_h2, $html, $all_h2, PREG_OFFSET_CAPTURE ) ) {
+		foreach ( $all_h2[0] as $hm ) {
+			$start = (int) $hm[1] + strlen( $hm[0] );
+			$chunk = substr( $html, $start );
+			if ( preg_match( '/<h2\b/i', $chunk, $nx, PREG_OFFSET_CAPTURE ) ) {
+				$chunk = substr( $chunk, 0, (int) $nx[0][1] );
 			}
-		}
 
-		// Pattern A2: trong khối FAQ, <p><strong>Q?</strong></p><p>A</p> hoặc Q+A cùng 1 <p>.
-		if ( empty( $items ) ) {
-			if ( preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>\s*<p\b[^>]*>([\s\S]*?)<\/p>/iu', $chunk, $pairs, PREG_SET_ORDER ) ) {
-				foreach ( $pairs as $p ) {
-					$q = trim( wp_strip_all_tags( $p[1] ) );
-					if ( ! preg_match( '/\?\s*$/u', $q ) && ! preg_match( '/\b(không|sao|gì|nào|bao lâu|có nên)\b/iu', $q ) ) {
-						continue;
-					}
-					$push( $q, $p[2] );
+			$section_items = array();
+			$section_push  = static function ( $q, $a ) use ( &$section_items ) {
+				$pair = annam_blog_normalize_faq_pair( $q, $a );
+				if ( $pair ) {
+					$section_items[] = $pair;
+				}
+			};
+
+			if ( preg_match_all( '/<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b|$)/iu', $chunk, $matches, PREG_SET_ORDER ) ) {
+				foreach ( $matches as $m ) {
+					$section_push( $m[1], $m[2] );
 				}
 			}
-			if ( empty( $items ) && preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/p>/iu', $chunk, $pairs, PREG_SET_ORDER ) ) {
-				foreach ( $pairs as $p ) {
-					$q = trim( wp_strip_all_tags( $p[1] ) );
-					$a = trim( wp_strip_all_tags( $p[2] ) );
-					if ( strlen( $a ) < 20 ) {
-						continue;
+
+			// Pattern A2: <p><strong>Q?</strong></p><p>A</p> hoặc Q+A cùng 1 <p>.
+			if ( empty( $section_items ) ) {
+				if ( preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*<\/p>\s*<p\b[^>]*>([\s\S]*?)<\/p>/iu', $chunk, $pairs, PREG_SET_ORDER ) ) {
+					foreach ( $pairs as $p ) {
+						$q = trim( wp_strip_all_tags( $p[1] ) );
+						if ( ! preg_match( '/\?\s*$/u', $q ) && ! preg_match( '/\b(không|sao|gì|nào|bao lâu|có nên)\b/iu', $q ) ) {
+							continue;
+						}
+						$section_push( $q, $p[2] );
 					}
-					if ( ! preg_match( '/\?\s*$/u', $q ) && ! preg_match( '/\b(không|sao|gì|nào|bao lâu|có nên)\b/iu', $q ) ) {
-						continue;
-					}
-					$push( $q, $a );
 				}
+				if ( empty( $section_items ) && preg_match_all( '/<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/p>/iu', $chunk, $pairs, PREG_SET_ORDER ) ) {
+					foreach ( $pairs as $p ) {
+						$q = trim( wp_strip_all_tags( $p[1] ) );
+						$a = trim( wp_strip_all_tags( $p[2] ) );
+						if ( strlen( $a ) < 20 ) {
+							continue;
+						}
+						if ( ! preg_match( '/\?\s*$/u', $q ) && ! preg_match( '/\b(không|sao|gì|nào|bao lâu|có nên)\b/iu', $q ) ) {
+							continue;
+						}
+						$section_push( $q, $a );
+					}
+				}
+			}
+
+			if ( count( $section_items ) >= 1 ) {
+				$items = $section_items;
+				break;
 			}
 		}
 	}
