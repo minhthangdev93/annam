@@ -277,6 +277,51 @@ function annam_car_rental_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'annam_car_rental_enqueue_assets', 30 );
 
 /**
+ * Ảnh đội ngũ lấy từ landing Limousine HN–Hạ Long (cùng nguồn admin trang /xe-limousine-ha-noi-ha-long/).
+ *
+ * @return array<int,array{url:string,full:string,alt:string}>
+ */
+function annam_car_rental_get_halong_team_images() {
+	if ( ! function_exists( 'annam_limo_landing_image_url' ) ) {
+		return array();
+	}
+
+	$route = 'halong';
+	$out   = array();
+	$alt   = __( 'Đội ngũ An Nam Discovery', 'generatepress_child' );
+
+	for ( $i = 1; $i <= 6; $i++ ) {
+		$key = 'team-' . $i;
+		$url = annam_limo_landing_image_url( $key, $route );
+		if ( ! is_string( $url ) || '' === $url ) {
+			continue;
+		}
+
+		$full = $url;
+		$aid  = function_exists( 'annam_limo_landing_get_image_attachment_id' )
+			? annam_limo_landing_get_image_attachment_id( $key, $route )
+			: 0;
+		if ( $aid > 0 ) {
+			$full_src = wp_get_attachment_image_src( $aid, 'full' );
+			if ( is_array( $full_src ) && ! empty( $full_src[0] ) ) {
+				$full = (string) $full_src[0];
+				if ( function_exists( 'annam_limo_landing_cache_bust_url' ) ) {
+					$full = annam_limo_landing_cache_bust_url( $full, $aid, $route );
+				}
+			}
+		}
+
+		$out[] = array(
+			'url'  => $url,
+			'full' => $full,
+			'alt'  => $alt,
+		);
+	}
+
+	return $out;
+}
+
+/**
  * Tạo 6 trang landing nếu chưa có (chạy một lần).
  */
 function annam_car_rental_maybe_create_pages() {

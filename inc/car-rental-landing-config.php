@@ -92,6 +92,10 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 		),
 		'faq'          => array(),
 		'hero_badges'  => array(),
+		'team'         => array(
+			'title' => __( 'Đội ngũ An Nam Discovery', 'generatepress_child' ),
+			'lead'  => __( 'Tài xế và nhân sự vận hành đồng phục, chuyên nghiệp.', 'generatepress_child' ),
+		),
 		'trust'        => annam_car_rental_get_trust_section_config(),
 	);
 

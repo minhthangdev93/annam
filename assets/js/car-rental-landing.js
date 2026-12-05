@@ -146,6 +146,55 @@
 		});
 	}
 
+	function applyVehicleDefault(form) {
+		var select = form.querySelector('select[name="annam_cr_vehicle"]');
+		if (!select) {
+			return;
+		}
+		var preferred = cfg.vehicleType || '';
+		if (!preferred || preferred === 'hub' || !select.querySelector('option[value="' + preferred + '"]')) {
+			preferred = 'limousine-9-11';
+		}
+		if (select.querySelector('option[value="' + preferred + '"]')) {
+			select.value = preferred;
+		}
+	}
+
+	function pushLeadSuccess(form, detail) {
+		var variant = (form && form.getAttribute('data-variant')) || 'hero';
+		var formId = form && form.id ? form.id : 'annam-cr-form-' + variant;
+		var payload = {
+			event: 'car_rental_lead_success',
+			eventCategory: 'car_rental_landing',
+			form_id: formId,
+			form_variant: variant,
+			landing: 'car_rental_hub',
+			landing_url: window.location.pathname,
+			vehicle_type: (detail && detail.vehicle_type) || '',
+		};
+		if (detail && detail.pickup) {
+			payload.pickup = detail.pickup;
+		}
+		if (detail && detail.dropoff) {
+			payload.dropoff = detail.dropoff;
+		}
+		document.body.dispatchEvent(
+			new CustomEvent('annam_car_rental_track', {
+				bubbles: true,
+				detail: payload,
+			})
+		);
+		if (typeof window.gtag === 'function') {
+			window.gtag('event', 'car_rental_lead_success', {
+				event_category: 'car_rental_landing',
+				form_id: formId,
+				vehicle_type: payload.vehicle_type || undefined,
+			});
+		}
+		window.dataLayer = window.dataLayer || [];
+		window.dataLayer.push(payload);
+	}
+
 	function openDatePicker(input) {
 		if (!input || input.type !== 'date') {
 			return;
@@ -229,9 +278,18 @@
 				})
 				.then(function (json) {
 					if (json.success) {
+						var vehicleEl = form.querySelector('[name="annam_cr_vehicle"]');
+						var pickupEl = form.querySelector('[name="annam_cr_pickup"]');
+						var dropoffEl = form.querySelector('[name="annam_cr_dropoff"]');
+						pushLeadSuccess(form, {
+							vehicle_type: vehicleEl ? vehicleEl.value : cfg.vehicleType || '',
+							pickup: pickupEl ? pickupEl.value : '',
+							dropoff: dropoffEl ? dropoffEl.value : '',
+						});
 						showNotice(form, (json.data && json.data.message) || 'OK', false);
 						form.reset();
 						applyDateDefaults(form);
+						applyVehicleDefault(form);
 						var roundTrip = form.querySelector('input[name="annam_cr_round_trip"]');
 						if (roundTrip) {
 							roundTrip.checked = true;
@@ -631,11 +689,124 @@
 		});
 	}
 
+	function initTeamGallery() {
+		var root = qs('[data-annam-cr-team-gallery]');
+		if (!root) {
+			return;
+		}
+
+		var section = root.closest('.annam-cr-section--team') || document;
+		var dataEl = qs('[data-annam-cr-team-data]', section);
+		var items = [];
+		if (dataEl) {
+			try {
+				items = JSON.parse(dataEl.textContent || '[]');
+			} catch (err) {
+				items = [];
+			}
+		}
+		if (!items.length) {
+			return;
+		}
+
+		var lightbox = qs('[data-annam-cr-team-lightbox]', section);
+		var lbImg = lightbox ? qs('[data-annam-cr-team-lightbox-img]', lightbox) : null;
+		var lbCaption = lightbox ? qs('[data-annam-cr-team-lightbox-caption]', lightbox) : null;
+		var activeIndex = 0;
+
+		function renderLightbox(index) {
+			if (!lightbox || !lbImg || !items.length) {
+				return;
+			}
+			var item = items[index];
+			if (!item || !item.url) {
+				return;
+			}
+			activeIndex = index;
+			lbImg.src = item.url;
+			lbImg.alt = item.alt || item.label || '';
+			if (lbCaption) {
+				lbCaption.textContent = item.label || item.alt || '';
+			}
+		}
+
+		function openLightbox(index) {
+			if (!lightbox || typeof lightbox.showModal !== 'function') {
+				return;
+			}
+			renderLightbox(index);
+			if (!lightbox.open) {
+				lightbox.showModal();
+			}
+		}
+
+		function closeLightbox() {
+			if (lightbox && lightbox.open && typeof lightbox.close === 'function') {
+				lightbox.close();
+			}
+		}
+
+		function stepLightbox(delta) {
+			if (!items.length) {
+				return;
+			}
+			var next = (activeIndex + delta + items.length) % items.length;
+			renderLightbox(next);
+		}
+
+		qsa('[data-annam-cr-team-open]', root).forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				var index = parseInt(btn.getAttribute('data-annam-cr-team-open') || '0', 10);
+				openLightbox(index);
+			});
+		});
+
+		if (lightbox) {
+			var closeBtn = qs('[data-annam-cr-team-close]', lightbox);
+			var prevBtn = qs('[data-annam-cr-team-prev]', lightbox);
+			var nextBtn = qs('[data-annam-cr-team-next]', lightbox);
+			if (closeBtn) {
+				closeBtn.addEventListener('click', closeLightbox);
+			}
+			if (prevBtn) {
+				prevBtn.addEventListener('click', function () {
+					stepLightbox(-1);
+				});
+			}
+			if (nextBtn) {
+				nextBtn.addEventListener('click', function () {
+					stepLightbox(1);
+				});
+			}
+			lightbox.addEventListener('click', function (e) {
+				if (e.target === lightbox) {
+					closeLightbox();
+				}
+			});
+			lightbox.addEventListener('cancel', function (e) {
+				e.preventDefault();
+				closeLightbox();
+			});
+		}
+
+		document.addEventListener('keydown', function (e) {
+			if (!lightbox || !lightbox.open) {
+				return;
+			}
+			if (e.key === 'ArrowLeft') {
+				stepLightbox(-1);
+			} else if (e.key === 'ArrowRight') {
+				stepLightbox(1);
+			}
+		});
+	}
+
 	qsa('[data-annam-cr-form]').forEach(handleSubmit);
 	initDateInputs();
 	initPricingSearch();
 	initHubPricingTabs();
 	initTrustGallery();
 	initTrustCopy();
+	initTeamGallery();
 	initSeoContent();
 })();

@@ -199,6 +199,8 @@ if ( ! $hero_bg ) {
 		</div>
 	</section>
 
+	<?php get_template_part( 'template-parts/car-rental-landing/part-team-section' ); ?>
+
 	<section class="annam-cr-section annam-cr-section--muted" id="quy-trinh">
 		<div class="annam-cr-container">
 			<header class="annam-cr-section__head annam-cr-section__head--center">

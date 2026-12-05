@@ -401,35 +401,6 @@ body.admin-bar.annam-car-rental-landing-page {
 }
 
 /* Form */
-.annam-cr-form__fraud-note {
-	margin: 12px 0 0;
-	padding: 10px 12px;
-	border-radius: 10px;
-	background: rgba(220, 38, 38, 0.06);
-	border: 1px solid rgba(220, 38, 38, 0.18);
-	color: rgb(var(--color-muted));
-	font-size: 0.75rem;
-	line-height: 1.45;
-}
-
-.annam-cr-form__fraud-note strong {
-	color: #b91c1c;
-	font-weight: 800;
-}
-
-.annam-cr-form__fraud-link {
-	display: inline;
-	margin-left: 4px;
-	color: rgb(var(--cr-primary));
-	font-weight: 700;
-	text-decoration: underline;
-	text-underline-offset: 2px;
-}
-
-.annam-cr-form-wrap--final .annam-cr-form__fraud-note {
-	background: rgba(255, 255, 255, 0.92);
-}
-
 .annam-cr-proof-bar-wrap {
 	background: #fff;
 	border-bottom: 1px solid #e8edf5;
@@ -2203,6 +2174,56 @@ body.admin-bar.annam-car-rental-landing-page {
 	grid-template-columns: 1fr 1fr;
 	gap: 10px;
 	margin-top: 16px;
+}
+
+.annam-cr-section--team {
+	background: #fff;
+}
+
+.annam-cr-team-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 768px) {
+	.annam-cr-team-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 16px;
+	}
+}
+
+.annam-cr-team-grid__item {
+	margin: 0;
+	padding: 0;
+	border-radius: 14px;
+	overflow: hidden;
+	background: #fff;
+	border: 1px solid #e8edf5;
+	box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+	aspect-ratio: 1 / 1;
+}
+
+.annam-cr-team-grid__btn {
+	display: block;
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: zoom-in;
+	line-height: 0;
+}
+
+.annam-cr-team-grid__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center top;
 }
 
 .annam-cr-trust-lightbox {

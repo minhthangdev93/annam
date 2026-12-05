@@ -192,6 +192,8 @@ if ( ! $why_img ) {
 		</div>
 	</section>
 
+	<?php get_template_part( 'template-parts/car-rental-landing/part-team-section' ); ?>
+
 	<?php get_template_part( 'template-parts/car-rental-landing/part-trust-section' ); ?>
 
 	<section class="annam-cr-section">
