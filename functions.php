@@ -33,6 +33,7 @@ require_once get_stylesheet_directory() . '/inc/limo-charter-landing-images-admi
 require_once get_stylesheet_directory() . '/inc/annam-limo-charter-landing-schema.php';
 require_once get_stylesheet_directory() . '/inc/car-rental-landing-page.php';
 require_once get_stylesheet_directory() . '/inc/annam-car-rental-landing-schema.php';
+require_once get_stylesheet_directory() . '/inc/golf-limo-landing-page.php';
 require_once get_stylesheet_directory() . '/inc/annam-contact-faq-schema.php';
 require_once get_stylesheet_directory() . '/inc/annam-llms-txt.php';
 require_once get_stylesheet_directory() . '/inc/about-page.php';

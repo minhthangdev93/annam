@@ -216,8 +216,13 @@
 			mediaUnavailableAlert();
 			return;
 		}
+		var pickTitle = String($wrap.attr('data-pick-title') || '').trim();
+		var recommended = String($wrap.attr('data-recommended') || '').trim();
+		if (!pickTitle && recommended) {
+			pickTitle = (annamAdminL10n.pickTitle || 'Chọn ảnh') + ' — ' + recommended;
+		}
 		var frame = wp.media({
-			title: annamAdminL10n.pickTitle,
+			title: pickTitle || annamAdminL10n.pickTitle,
 			button: { text: annamAdminL10n.pickButton },
 			multiple: false,
 			library: { type: 'image' },

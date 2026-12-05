@@ -81,6 +81,26 @@
 	color: #50575e;
 }
 
+.annam-cabin-image-field__size-badge {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #e7f5f5;
+	color: #0f4c4c;
+	font-size: 12px;
+	font-weight: 700;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.annam-cabin-image-field__tip {
+	margin: 0 0 10px;
+	padding: 8px 10px;
+	border-left: 3px solid #0e8384;
+	background: #f6fbfb;
+}
+
 .annam-cabin-image-field__specs {
 	margin: 0 0 10px;
 	padding-left: 1.15rem;
