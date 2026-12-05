@@ -14,7 +14,8 @@ $config       = annam_car_rental_get_landing_config();
 $form         = isset( $config['form'] ) ? $config['form'] : array();
 $vehicle_type = isset( $config['vehicle_type'] ) ? (string) $config['vehicle_type'] : '';
 if ( ! annam_car_rental_is_valid_vehicle_type( $vehicle_type ) ) {
-	$vehicle_type = '';
+	// Hub / không xác định: mặc định Limousine 9–11 chỗ.
+	$vehicle_type = 'limousine-9-11';
 }
 $notice       = annam_car_rental_get_notice();
 $types        = annam_car_rental_get_vehicle_types();
@@ -89,7 +90,7 @@ $is_compact   = 'final' === $variant;
 						<?php foreach ( $types as $key => $type ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $vehicle_type, $key ); ?>><?php echo esc_html( $type['label'] ); ?></option>
 						<?php endforeach; ?>
-						<option value="unknown" <?php selected( $vehicle_type, '' ); ?>><?php esc_html_e( 'Chưa biết, cần tư vấn', 'generatepress_child' ); ?></option>
+						<option value="unknown"><?php esc_html_e( 'Chưa biết, cần tư vấn', 'generatepress_child' ); ?></option>
 					</select>
 				</div>
 			</div>
@@ -113,5 +114,23 @@ $is_compact   = 'final' === $variant;
 		<button type="submit" class="annam-cr-btn annam-cr-btn--cta annam-cr-btn--block">
 			<?php echo esc_html( $form['submit_label'] ?? __( 'Nhận báo giá', 'generatepress_child' ) ); ?>
 		</button>
+
+		<?php
+		$fraud_note = '';
+		if ( ! empty( $config['trust']['payment']['alert_fraud'] ) ) {
+			$fraud_note = (string) $config['trust']['payment']['alert_fraud'];
+		} elseif ( function_exists( 'annam_car_rental_get_trust_section_config' ) ) {
+			$trust_cfg  = annam_car_rental_get_trust_section_config();
+			$fraud_note = (string) ( $trust_cfg['payment']['alert_fraud'] ?? '' );
+		}
+		$fraud_note = preg_replace( '/^Cảnh báo chống lừa đảo:\s*/u', '', (string) $fraud_note );
+		?>
+		<?php if ( $fraud_note ) : ?>
+			<p class="annam-cr-form__fraud-note" role="note">
+				<strong><?php esc_html_e( 'An toàn thanh toán:', 'generatepress_child' ); ?></strong>
+				<?php echo esc_html( $fraud_note ); ?>
+				<a class="annam-cr-form__fraud-link" href="#uy-tin"><?php esc_html_e( 'Xem TK công ty', 'generatepress_child' ); ?></a>
+			</p>
+		<?php endif; ?>
 	</form>
 </div>

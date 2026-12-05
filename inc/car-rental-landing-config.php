@@ -123,6 +123,24 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 					array( 'icon' => 'map', 'label' => __( 'Hơn 19 tuyến từ Hà Nội', 'generatepress_child' ) ),
 					array( 'icon' => 'check_circle', 'label' => __( 'Báo giá minh bạch, không phí ẩn', 'generatepress_child' ) ),
 				),
+				'proof_bar' => array(
+					array(
+						'label' => __( 'Giấy phép LHQT', 'generatepress_child' ),
+						'value' => '01-3006/2025/CDL-GVN-GP LHQT',
+					),
+					array(
+						'label' => __( 'Mã số thuế', 'generatepress_child' ),
+						'value' => '0111205475',
+					),
+					array(
+						'label' => __( 'Tổng đài', 'generatepress_child' ),
+						'value' => '1900 8164',
+					),
+					array(
+						'label' => __( 'Nhận cọc', 'generatepress_child' ),
+						'value' => __( 'TK công ty VietinBank', 'generatepress_child' ),
+					),
+				),
 				'cta_final' => array(
 					'title' => __( 'Cần tư vấn thêm?', 'generatepress_child' ),
 					'desc'  => __( 'Chưa chọn được loại xe? Để lại lộ trình — nhân viên tư vấn loại xe và báo giá phù hợp.', 'generatepress_child' ),
@@ -496,7 +514,7 @@ function annam_car_rental_get_trust_section_config() {
 				'account_name'               => 'CTCP AN NAM DISCOVERY',
 				'account_number'             => '119633611111',
 				'bank_name'                  => 'Ngân hàng TMCP Công Thương Việt Nam (VietinBank)',
-				'bank_branch'                => 'CN ĐÔNG HÀ NỘI - PGD PHÚ THỊNH',
+				'bank_branch'                => 'Chi nhánh Đông Hà Nội',
 				'qr_image'                   => content_url( 'uploads/2026/06/QR.jpg' ),
 				'alert_fraud'                => __( 'Cảnh báo chống lừa đảo: Không chuyển khoản vào tài khoản cá nhân hoặc thông tin thanh toán không được công bố trên website. Nếu có nghi ngờ, vui lòng gọi hotline chính thức để xác minh trước khi chuyển cọc.', 'generatepress_child' ),
 				'office_label'               => __( 'Trụ sở chính', 'generatepress_child' ),

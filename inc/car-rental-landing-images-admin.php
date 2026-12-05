@@ -84,7 +84,7 @@ function annam_car_rental_landing_get_single_image_slots( $post_id ) {
 		);
 	}
 
-	if ( annam_car_rental_is_vehicle_landing_page( $post_id ) ) {
+	if ( annam_car_rental_is_vehicle_landing_page( $post_id ) || annam_car_rental_is_hub_landing_page( $post_id ) ) {
 		$slots['qr'] = array(
 			'label'       => __( 'Ảnh QR chuyển khoản', 'generatepress_child' ),
 			'placement'   => __( 'Card thanh toán — section uy tín', 'generatepress_child' ),
@@ -376,44 +376,100 @@ function annam_car_rental_apply_page_landing_images( $config, $vehicle_type ) {
 		}
 	}
 
-	if ( empty( $config['is_hub'] ) ) {
-		$images = annam_car_rental_get_trust_gallery_images_for_page( $post_id );
-		if ( ! empty( $images ) ) {
-			if ( ! isset( $config['trust'] ) || ! is_array( $config['trust'] ) ) {
-				$config['trust'] = annam_car_rental_get_trust_section_config();
-			}
-			if ( ! isset( $config['trust']['gallery'] ) || ! is_array( $config['trust']['gallery'] ) ) {
-				$config['trust']['gallery'] = array();
-			}
-			$config['trust']['gallery']['images'] = $images;
+	$images = annam_car_rental_get_trust_gallery_images_for_page( $post_id );
+	if ( empty( $images ) && ! empty( $config['is_hub'] ) ) {
+		$images = annam_car_rental_get_trust_gallery_images_from_vehicle_pages();
+	}
+	if ( ! empty( $images ) ) {
+		if ( ! isset( $config['trust'] ) || ! is_array( $config['trust'] ) ) {
+			$config['trust'] = annam_car_rental_get_trust_section_config();
 		}
-
-		$qr_url = annam_car_rental_get_landing_image_url( $post_id, 'qr', 'full' );
-		if ( $qr_url ) {
-			if ( ! isset( $config['trust'] ) || ! is_array( $config['trust'] ) ) {
-				$config['trust'] = annam_car_rental_get_trust_section_config();
-			}
-			if ( ! isset( $config['trust']['payment'] ) || ! is_array( $config['trust']['payment'] ) ) {
-				$config['trust']['payment'] = array();
-			}
-			$config['trust']['payment']['qr_image'] = $qr_url;
+		if ( ! isset( $config['trust']['gallery'] ) || ! is_array( $config['trust']['gallery'] ) ) {
+			$config['trust']['gallery'] = array();
 		}
+		$config['trust']['gallery']['images'] = $images;
+	}
 
-		if ( ! empty( $config['featured'] ) && is_array( $config['featured'] ) ) {
-			foreach ( $config['featured'] as $i => $journey ) {
-				$route_id = sanitize_key( (string) ( $journey['route_id'] ?? '' ) );
-				if ( '' === $route_id ) {
-					continue;
-				}
-				$bg_url = annam_car_rental_get_landing_image_url( $post_id, 'journey_' . $route_id, 'large' );
-				if ( $bg_url ) {
-					$config['featured'][ $i ]['bg_image'] = $bg_url;
-				}
+	$qr_url = annam_car_rental_get_landing_image_url( $post_id, 'qr', 'full' );
+	if ( ! $qr_url && ! empty( $config['is_hub'] ) ) {
+		$qr_url = annam_car_rental_get_qr_image_from_vehicle_pages();
+	}
+	if ( $qr_url ) {
+		if ( ! isset( $config['trust'] ) || ! is_array( $config['trust'] ) ) {
+			$config['trust'] = annam_car_rental_get_trust_section_config();
+		}
+		if ( ! isset( $config['trust']['payment'] ) || ! is_array( $config['trust']['payment'] ) ) {
+			$config['trust']['payment'] = array();
+		}
+		$config['trust']['payment']['qr_image'] = $qr_url;
+	}
+
+	if ( empty( $config['is_hub'] ) && ! empty( $config['featured'] ) && is_array( $config['featured'] ) ) {
+		foreach ( $config['featured'] as $i => $journey ) {
+			$route_id = sanitize_key( (string) ( $journey['route_id'] ?? '' ) );
+			if ( '' === $route_id ) {
+				continue;
+			}
+			$bg_url = annam_car_rental_get_landing_image_url( $post_id, 'journey_' . $route_id, 'large' );
+			if ( $bg_url ) {
+				$config['featured'][ $i ]['bg_image'] = $bg_url;
 			}
 		}
 	}
 
 	return $config;
+}
+
+/**
+ * Gallery uy tín từ trang loại xe (fallback cho hub chưa upload).
+ *
+ * @return array<int,array{url:string,alt:string,label:string}>
+ */
+function annam_car_rental_get_trust_gallery_images_from_vehicle_pages() {
+	if ( ! function_exists( 'annam_car_rental_get_vehicle_types' ) ) {
+		return array();
+	}
+	foreach ( annam_car_rental_get_vehicle_types() as $type ) {
+		$slug = sanitize_title( (string) ( $type['slug'] ?? '' ) );
+		if ( '' === $slug ) {
+			continue;
+		}
+		$page = get_page_by_path( $slug );
+		if ( ! $page ) {
+			continue;
+		}
+		$images = annam_car_rental_get_trust_gallery_images_for_page( (int) $page->ID );
+		if ( ! empty( $images ) ) {
+			return $images;
+		}
+	}
+	return array();
+}
+
+/**
+ * QR từ trang loại xe (fallback hub).
+ *
+ * @return string
+ */
+function annam_car_rental_get_qr_image_from_vehicle_pages() {
+	if ( ! function_exists( 'annam_car_rental_get_vehicle_types' ) ) {
+		return '';
+	}
+	foreach ( annam_car_rental_get_vehicle_types() as $type ) {
+		$slug = sanitize_title( (string) ( $type['slug'] ?? '' ) );
+		if ( '' === $slug ) {
+			continue;
+		}
+		$page = get_page_by_path( $slug );
+		if ( ! $page ) {
+			continue;
+		}
+		$url = annam_car_rental_get_landing_image_url( (int) $page->ID, 'qr', 'full' );
+		if ( $url ) {
+			return $url;
+		}
+	}
+	return '';
 }
 add_filter( 'annam_car_rental_landing_config', 'annam_car_rental_apply_page_landing_images', 25, 2 );
 
@@ -517,7 +573,9 @@ function annam_car_rental_landing_images_meta_box_render( $post ) {
 	$meta           = annam_car_rental_get_landing_images_meta( $post->ID );
 	$slots          = annam_car_rental_landing_get_single_image_slots( $post->ID );
 	$journey_slots  = annam_car_rental_get_journey_image_slots_for_page( $post->ID );
-	$is_vehicle     = annam_car_rental_is_vehicle_landing_page( $post->ID );
+	$is_vehicle = annam_car_rental_is_vehicle_landing_page( $post->ID );
+	$is_hub     = annam_car_rental_is_hub_landing_page( $post->ID );
+	$show_trust = $is_vehicle || $is_hub;
 	?>
 	<div class="annam-cr-landing-images-admin">
 		<p class="annam-cabin-images-intro">
@@ -558,7 +616,7 @@ function annam_car_rental_landing_images_meta_box_render( $post ) {
 			</div>
 		<?php endif; ?>
 
-		<?php if ( $is_vehicle ) : ?>
+		<?php if ( $show_trust ) : ?>
 			<hr class="annam-cr-landing-images-admin__sep" />
 			<h3 class="annam-cr-landing-images-admin__heading"><?php esc_html_e( 'Gallery uy tín — Hình ảnh thực tế', 'generatepress_child' ); ?></h3>
 			<?php
@@ -709,7 +767,7 @@ function annam_car_rental_landing_images_save_meta_box( $post_id ) {
 		}
 	}
 
-	if ( annam_car_rental_is_vehicle_landing_page( $post_id ) ) {
+	if ( annam_car_rental_is_vehicle_landing_page( $post_id ) || annam_car_rental_is_hub_landing_page( $post_id ) ) {
 		$gallery_input = isset( $_POST['annam_cr_trust_gallery'] ) && is_array( $_POST['annam_cr_trust_gallery'] )
 			? wp_unslash( $_POST['annam_cr_trust_gallery'] )
 			: array();

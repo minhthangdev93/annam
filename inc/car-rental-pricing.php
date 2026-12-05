@@ -86,6 +86,80 @@ function annam_car_rental_is_valid_vehicle_type( $vehicle_type ) {
 }
 
 /**
+ * @param string $route_id Route id.
+ * @return bool
+ */
+function annam_car_rental_is_priority_route( $route_id ) {
+	$ids = function_exists( 'annam_car_rental_get_priority_route_ids' )
+		? annam_car_rental_get_priority_route_ids()
+		: array();
+	return in_array( sanitize_key( (string) $route_id ), $ids, true );
+}
+
+/**
+ * Sắp xếp tuyến: ưu tiên (Sapa / Quảng Ninh / Ninh Bình) → hot khác → còn lại.
+ *
+ * @param array<int,array<string,mixed>> $routes Routes.
+ * @return array<int,array<string,mixed>>
+ */
+function annam_car_rental_sort_routes_for_display( array $routes ) {
+	$priority  = function_exists( 'annam_car_rental_get_priority_route_ids' )
+		? annam_car_rental_get_priority_route_ids()
+		: array();
+	$hot_order = function_exists( 'annam_car_rental_get_hot_route_display_order' )
+		? annam_car_rental_get_hot_route_display_order()
+		: array();
+
+	$indexed = array();
+	foreach ( array_values( $routes ) as $i => $route ) {
+		$indexed[] = array(
+			'route' => $route,
+			'index' => $i,
+		);
+	}
+
+	usort(
+		$indexed,
+		static function ( $a, $b ) use ( $priority, $hot_order ) {
+			$id_a = (string) ( $a['route']['id'] ?? '' );
+			$id_b = (string) ( $b['route']['id'] ?? '' );
+
+			$pri_a = array_search( $id_a, $priority, true );
+			$pri_b = array_search( $id_b, $priority, true );
+			$pri_a = false === $pri_a ? PHP_INT_MAX : (int) $pri_a;
+			$pri_b = false === $pri_b ? PHP_INT_MAX : (int) $pri_b;
+			if ( $pri_a !== $pri_b ) {
+				return $pri_a < $pri_b ? -1 : 1;
+			}
+
+			$hot_a = ! empty( $a['route']['hot'] );
+			$hot_b = ! empty( $b['route']['hot'] );
+			if ( $hot_a !== $hot_b ) {
+				return $hot_a ? -1 : 1;
+			}
+
+			if ( $hot_a && $hot_b ) {
+				$pos_a = array_search( $id_a, $hot_order, true );
+				$pos_b = array_search( $id_b, $hot_order, true );
+				$pos_a = false === $pos_a ? PHP_INT_MAX : (int) $pos_a;
+				$pos_b = false === $pos_b ? PHP_INT_MAX : (int) $pos_b;
+				if ( $pos_a !== $pos_b ) {
+					return $pos_a < $pos_b ? -1 : 1;
+				}
+			}
+
+			return $a['index'] <=> $b['index'];
+		}
+	);
+
+	$out = array();
+	foreach ( $indexed as $row ) {
+		$out[] = $row['route'];
+	}
+	return $out;
+}
+
+/**
  * @param string $vehicle_type Vehicle key.
  * @return array<int,array<string,mixed>>
  */
@@ -109,12 +183,15 @@ function annam_car_rental_get_routes_for_vehicle( $vehicle_type ) {
 			'pickup'       => $parsed['pickup'] ?: 'Hà Nội',
 			'destination'  => $parsed['destination'],
 			'hot'          => ! empty( $route['hot'] ),
+			'priority'     => annam_car_rental_is_priority_route( $route['id'] ?? '' ),
 			'price'        => $price,
 			'price_label'  => annam_car_rental_format_price_from( $price ),
 			'price_plain'  => annam_car_rental_format_price( $price ),
 			'search_key'   => mb_strtolower( $route['label'] . ' ' . $parsed['destination'], 'UTF-8' ),
 		);
 	}
+
+	$out = annam_car_rental_sort_routes_for_display( $out );
 
 	return apply_filters( 'annam_car_rental_routes_for_vehicle', $out, $vehicle_type );
 }

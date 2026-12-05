@@ -401,6 +401,89 @@ body.admin-bar.annam-car-rental-landing-page {
 }
 
 /* Form */
+.annam-cr-form__fraud-note {
+	margin: 12px 0 0;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: rgba(220, 38, 38, 0.06);
+	border: 1px solid rgba(220, 38, 38, 0.18);
+	color: rgb(var(--color-muted));
+	font-size: 0.75rem;
+	line-height: 1.45;
+}
+
+.annam-cr-form__fraud-note strong {
+	color: #b91c1c;
+	font-weight: 800;
+}
+
+.annam-cr-form__fraud-link {
+	display: inline;
+	margin-left: 4px;
+	color: rgb(var(--cr-primary));
+	font-weight: 700;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.annam-cr-form-wrap--final .annam-cr-form__fraud-note {
+	background: rgba(255, 255, 255, 0.92);
+}
+
+.annam-cr-proof-bar-wrap {
+	background: #fff;
+	border-bottom: 1px solid #e8edf5;
+	box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+}
+
+.annam-cr-proof-bar {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 16px;
+	margin: 0;
+	padding: 14px 0;
+	list-style: none;
+}
+
+.annam-cr-proof-bar__item {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	padding: 8px 12px;
+	border-radius: 12px;
+	background: rgb(var(--color-surface-muted));
+	border: 1px solid #e8edf5;
+}
+
+.annam-cr-proof-bar__label {
+	font-size: 0.6875rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: rgb(var(--color-muted));
+}
+
+.annam-cr-proof-bar__value {
+	font-size: 0.8125rem;
+	font-weight: 800;
+	line-height: 1.35;
+	color: rgb(var(--cr-primary));
+	word-break: break-word;
+}
+
+@media (min-width: 768px) {
+	.annam-cr-proof-bar {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px;
+		padding: 16px 0;
+	}
+
+	.annam-cr-proof-bar__value {
+		font-size: 0.875rem;
+	}
+}
+
 .annam-cr-form-wrap {
 	background: #fff;
 	border: 1px solid rgb(var(--color-border));
@@ -846,6 +929,50 @@ body.admin-bar.annam-car-rental-landing-page {
 	margin-right: 4px;
 }
 
+.annam-cr-priority-badge {
+	display: inline-block;
+	margin-right: 8px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgb(var(--cr-cta));
+	color: rgb(var(--cr-primary));
+	font-size: 0.625rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1.4;
+	vertical-align: middle;
+	text-transform: uppercase;
+}
+
+.annam-cr-table--hub tbody tr.annam-cr-table__row--priority td {
+	background: linear-gradient(90deg, rgba(var(--cr-cta), 0.18) 0%, rgba(var(--cr-cta), 0.06) 55%, #fff 100%);
+	border-top-color: rgba(var(--cr-cta), 0.35);
+	font-weight: 700;
+}
+
+.annam-cr-table--hub tbody tr.annam-cr-table__row--priority td:first-child {
+	background: linear-gradient(90deg, rgba(var(--cr-cta), 0.22) 0%, rgba(var(--cr-cta), 0.1) 100%);
+	box-shadow: inset 4px 0 0 rgb(var(--cr-cta));
+	color: rgb(var(--cr-primary));
+	font-size: 0.875rem;
+	font-weight: 800;
+}
+
+.annam-cr-table--hub tbody tr.annam-cr-table__row--priority .annam-cr-table__price {
+	color: #c45f00;
+	font-size: 0.875rem;
+	font-weight: 800;
+}
+
+.annam-cr-table--hub tbody tr.annam-cr-table__row--priority:hover td,
+.annam-cr-table--hub tbody tr.annam-cr-table__row--priority:hover td:first-child {
+	background: linear-gradient(90deg, rgba(var(--cr-cta), 0.28) 0%, rgba(var(--cr-cta), 0.12) 60%, rgba(var(--cr-cta), 0.05) 100%);
+}
+
+.annam-cr-table--hub tbody tr.annam-cr-table__row--hot td:first-child {
+	box-shadow: inset 3px 0 0 rgba(var(--cr-cta), 0.55);
+}
+
 /* Hub bảng giá — mobile tabs + desktop table */
 .annam-cr-hub-pricing__mobile {
 	display: block;
@@ -932,7 +1059,33 @@ body.admin-bar.annam-car-rental-landing-page {
 	border-top: none;
 }
 
+.annam-cr-hub-price-list__item--priority {
+	position: relative;
+	padding-top: 16px;
+	padding-bottom: 16px;
+	background: linear-gradient(90deg, rgba(var(--cr-cta), 0.2) 0%, rgba(var(--cr-cta), 0.08) 48%, #fff 100%);
+	border-top-color: rgba(var(--cr-cta), 0.28);
+	box-shadow: inset 4px 0 0 rgb(var(--cr-cta));
+}
+
+.annam-cr-hub-price-list__item--priority + .annam-cr-hub-price-list__item--priority {
+	border-top-color: rgba(var(--cr-cta), 0.22);
+}
+
+.annam-cr-hub-price-list__item--priority:first-child {
+	border-top: none;
+}
+
+.annam-cr-hub-price-list__item--hot {
+	box-shadow: inset 3px 0 0 rgba(var(--cr-cta), 0.45);
+	background: rgba(var(--cr-cta), 0.04);
+}
+
 .annam-cr-hub-price-list__route {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 8px;
 	flex: 1 1 auto;
 	min-width: 0;
 	font-size: 0.9375rem;
@@ -941,8 +1094,26 @@ body.admin-bar.annam-car-rental-landing-page {
 	color: rgb(var(--cr-primary));
 }
 
+.annam-cr-hub-price-list__item--priority .annam-cr-hub-price-list__route {
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.annam-cr-hub-price-list__badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: rgb(var(--cr-cta));
+	color: rgb(var(--cr-primary));
+	font-size: 0.625rem;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
 .annam-cr-hub-price-list__hot {
-	margin-right: 4px;
+	margin-right: 0;
 }
 
 .annam-cr-hub-price-list__price {
@@ -951,6 +1122,11 @@ body.admin-bar.annam-car-rental-landing-page {
 	font-weight: 800;
 	color: rgb(var(--cr-primary));
 	white-space: nowrap;
+}
+
+.annam-cr-hub-price-list__item--priority .annam-cr-hub-price-list__price {
+	font-size: 1.0625rem;
+	color: #c45f00;
 }
 
 @media (min-width: 993px) {
@@ -1087,6 +1263,23 @@ body.admin-bar.annam-car-rental-landing-page {
 
 .annam-cr-pricing-row:hover {
 	background: rgb(var(--color-surface-muted));
+}
+
+.annam-cr-pricing-row--priority {
+	background: linear-gradient(90deg, rgba(var(--cr-cta), 0.16) 0%, rgba(var(--cr-cta), 0.05) 50%, #fff 100%);
+	box-shadow: inset 4px 0 0 rgb(var(--cr-cta));
+}
+
+.annam-cr-pricing-row--priority:hover {
+	background: linear-gradient(90deg, rgba(var(--cr-cta), 0.22) 0%, rgba(var(--cr-cta), 0.08) 55%, rgba(var(--cr-cta), 0.03) 100%);
+}
+
+.annam-cr-pricing-row__badge--priority {
+	background: rgb(var(--cr-cta));
+	color: rgb(var(--cr-primary));
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
 }
 
 .annam-cr-pricing-row[hidden] {
@@ -1268,6 +1461,24 @@ body.admin-bar.annam-car-rental-landing-page {
 
 	.annam-cr-pricing-row__badge--hot {
 		background: rgba(var(--cr-cta), 0.14);
+	}
+
+	.annam-cr-pricing-row--priority {
+		border-color: rgba(var(--cr-cta), 0.45);
+		background: linear-gradient(180deg, rgba(var(--cr-cta), 0.18) 0%, #fff 42%);
+		box-shadow: 0 6px 18px rgba(var(--cr-cta), 0.18), inset 4px 0 0 rgb(var(--cr-cta));
+	}
+
+	.annam-cr-pricing-row--priority:hover {
+		background: linear-gradient(180deg, rgba(var(--cr-cta), 0.22) 0%, #fff 42%);
+	}
+
+	.annam-cr-pricing-row--priority .annam-cr-pricing-row__route-name {
+		font-weight: 800;
+	}
+
+	.annam-cr-pricing-row--priority .annam-cr-price-display__amount {
+		color: #c45f00;
 	}
 
 	.annam-cr-pricing-row__badge--trip {

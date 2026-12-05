@@ -284,19 +284,39 @@
 			return;
 		}
 
+		function activateTab(tab) {
+			if (!tab) {
+				return;
+			}
+			var key = tab.getAttribute('data-annam-cr-hub-tab');
+			tabs.forEach(function (t) {
+				var active = t === tab;
+				t.classList.toggle('is-active', active);
+				t.setAttribute('aria-selected', active ? 'true' : 'false');
+			});
+			panels.forEach(function (panel) {
+				panel.hidden = panel.getAttribute('data-annam-cr-hub-panel') !== key;
+			});
+			if (typeof tab.scrollIntoView === 'function') {
+				tab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'auto' });
+			}
+		}
+
 		tabs.forEach(function (tab) {
 			tab.addEventListener('click', function () {
-				var key = tab.getAttribute('data-annam-cr-hub-tab');
-				tabs.forEach(function (t) {
-					var active = t === tab;
-					t.classList.toggle('is-active', active);
-					t.setAttribute('aria-selected', active ? 'true' : 'false');
-				});
-				panels.forEach(function (panel) {
-					panel.hidden = panel.getAttribute('data-annam-cr-hub-panel') !== key;
-				});
+				activateTab(tab);
 			});
 		});
+
+		var defaultKey = root.getAttribute('data-default-tab') || 'limousine-9-11';
+		var defaultTab = tabs.filter(function (tab) {
+			return tab.getAttribute('data-annam-cr-hub-tab') === defaultKey;
+		})[0] || tabs.filter(function (tab) {
+			return tab.classList.contains('is-active');
+		})[0];
+		if (defaultTab) {
+			activateTab(defaultTab);
+		}
 	}
 
 	function copyText(text) {

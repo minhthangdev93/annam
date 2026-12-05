@@ -8,8 +8,12 @@
 defined( 'ABSPATH' ) || exit;
 
 $vehicle_types = annam_car_rental_get_vehicle_types();
-$routes        = annam_car_rental_get_routes_raw();
+$routes        = annam_car_rental_sort_routes_for_display( annam_car_rental_get_routes_raw() );
 $type_keys     = array_keys( $vehicle_types );
+$default_tab   = 'limousine-9-11';
+if ( ! isset( $vehicle_types[ $default_tab ] ) ) {
+	$default_tab = $type_keys[0] ?? '';
+}
 
 $tab_labels = array(
 	'7-cho'          => '7 chỗ',
@@ -19,21 +23,21 @@ $tab_labels = array(
 	'45-cho'         => '45 chỗ',
 );
 ?>
-<div class="annam-cr-hub-pricing" data-annam-cr-hub-pricing>
+<div class="annam-cr-hub-pricing" data-annam-cr-hub-pricing data-default-tab="<?php echo esc_attr( $default_tab ); ?>">
 	<div class="annam-cr-hub-pricing__mobile" aria-label="<?php esc_attr_e( 'Bảng giá theo loại xe', 'generatepress_child' ); ?>">
 		<div class="annam-cr-hub-pricing__tabs-wrap">
 			<div class="annam-cr-hub-pricing__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Chọn loại xe', 'generatepress_child' ); ?>">
-				<?php foreach ( $type_keys as $ti => $vkey ) : ?>
+				<?php foreach ( $type_keys as $vkey ) : ?>
 					<?php
 					$tab_label = $tab_labels[ $vkey ] ?? ( $vehicle_types[ $vkey ]['label'] ?? $vkey );
-					$is_first  = 0 === (int) $ti;
+					$is_active = $vkey === $default_tab;
 					?>
 					<button
 						type="button"
-						class="annam-cr-hub-pricing__tab<?php echo $is_first ? ' is-active' : ''; ?>"
+						class="annam-cr-hub-pricing__tab<?php echo $is_active ? ' is-active' : ''; ?>"
 						role="tab"
 						id="annam-cr-hub-tab-<?php echo esc_attr( $vkey ); ?>"
-						aria-selected="<?php echo $is_first ? 'true' : 'false'; ?>"
+						aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>"
 						aria-controls="annam-cr-hub-panel-<?php echo esc_attr( $vkey ); ?>"
 						data-annam-cr-hub-tab="<?php echo esc_attr( $vkey ); ?>"
 					>
@@ -43,10 +47,10 @@ $tab_labels = array(
 			</div>
 		</div>
 
-		<?php foreach ( $type_keys as $ti => $vkey ) : ?>
+		<?php foreach ( $type_keys as $vkey ) : ?>
 			<?php
 			$type_label = $vehicle_types[ $vkey ]['label'] ?? '';
-			$is_first   = 0 === (int) $ti;
+			$is_active  = $vkey === $default_tab;
 			?>
 			<div
 				class="annam-cr-hub-pricing__panel"
@@ -54,7 +58,7 @@ $tab_labels = array(
 				id="annam-cr-hub-panel-<?php echo esc_attr( $vkey ); ?>"
 				aria-labelledby="annam-cr-hub-tab-<?php echo esc_attr( $vkey ); ?>"
 				data-annam-cr-hub-panel="<?php echo esc_attr( $vkey ); ?>"
-				<?php echo $is_first ? '' : ' hidden'; ?>
+				<?php echo $is_active ? '' : ' hidden'; ?>
 			>
 				<p class="annam-cr-hub-pricing__panel-desc">
 					<?php
@@ -73,10 +77,20 @@ $tab_labels = array(
 							continue;
 						}
 						$label_display = annam_car_rental_format_route_pricing_label( $route['label'] );
+						$is_priority   = annam_car_rental_is_priority_route( $route['id'] ?? '' );
+						$is_hot        = ! empty( $route['hot'] );
+						$item_class    = 'annam-cr-hub-price-list__item';
+						if ( $is_priority ) {
+							$item_class .= ' annam-cr-hub-price-list__item--priority';
+						} elseif ( $is_hot ) {
+							$item_class .= ' annam-cr-hub-price-list__item--hot';
+						}
 						?>
-						<li class="annam-cr-hub-price-list__item<?php echo ! empty( $route['hot'] ) ? ' annam-cr-hub-price-list__item--hot' : ''; ?>">
+						<li class="<?php echo esc_attr( $item_class ); ?>">
 							<span class="annam-cr-hub-price-list__route">
-								<?php if ( ! empty( $route['hot'] ) ) : ?>
+								<?php if ( $is_priority ) : ?>
+									<span class="annam-cr-hub-price-list__badge"><?php esc_html_e( 'Nổi bật', 'generatepress_child' ); ?></span>
+								<?php elseif ( $is_hot ) : ?>
 									<span class="annam-cr-hub-price-list__hot" aria-hidden="true">🔥</span>
 								<?php endif; ?>
 								<?php echo esc_html( $label_display ); ?>
@@ -103,9 +117,23 @@ $tab_labels = array(
 					</thead>
 					<tbody>
 						<?php foreach ( $routes as $route ) : ?>
-							<tr>
+							<?php
+							$is_priority = annam_car_rental_is_priority_route( $route['id'] ?? '' );
+							$is_hot      = ! empty( $route['hot'] );
+							$row_class   = '';
+							if ( $is_priority ) {
+								$row_class = 'annam-cr-table__row--priority';
+							} elseif ( $is_hot ) {
+								$row_class = 'annam-cr-table__row--hot';
+							}
+							?>
+							<tr<?php echo $row_class ? ' class="' . esc_attr( $row_class ) . '"' : ''; ?>>
 								<td>
-									<?php if ( ! empty( $route['hot'] ) ) : ?><span class="annam-cr-hot">🔥</span><?php endif; ?>
+									<?php if ( $is_priority ) : ?>
+										<span class="annam-cr-priority-badge"><?php esc_html_e( 'Nổi bật', 'generatepress_child' ); ?></span>
+									<?php elseif ( $is_hot ) : ?>
+										<span class="annam-cr-hot">🔥</span>
+									<?php endif; ?>
 									<?php echo esc_html( annam_car_rental_format_route_pricing_label( $route['label'] ) ); ?>
 								</td>
 								<?php foreach ( $type_keys as $vkey ) : ?>

@@ -89,6 +89,8 @@ $search_placeholder = $vehicle_label
 					$destination   = (string) ( $route['destination'] ?? '' );
 					$price         = (int) ( $route['price'] ?? 0 );
 					$is_hot        = ! empty( $route['hot'] );
+					$is_priority   = ! empty( $route['priority'] ) || annam_car_rental_is_priority_route( $route['id'] ?? '' );
+					$row_mod       = $is_priority ? ' annam-cr-pricing-row--priority' : ( $is_hot ? ' annam-cr-pricing-row--hot' : '' );
 					$source_note   = sprintf(
 						/* translators: %s: route label */
 						__( 'Khách bấm từ bảng giá hành trình %s', 'generatepress_child' ),
@@ -96,14 +98,16 @@ $search_placeholder = $vehicle_label
 					);
 					?>
 					<article
-						class="annam-cr-pricing-row<?php echo $is_hot ? ' annam-cr-pricing-row--hot' : ''; ?>"
+						class="annam-cr-pricing-row<?php echo esc_attr( $row_mod ); ?>"
 						role="listitem"
 						data-annam-cr-pricing-row
 						data-search="<?php echo esc_attr( (string) ( $route['search_key'] ?? '' ) ); ?>"
 					>
 						<div class="annam-cr-pricing-row__meta">
 							<div class="annam-cr-pricing-row__meta-start">
-								<?php if ( $is_hot ) : ?>
+								<?php if ( $is_priority ) : ?>
+									<span class="annam-cr-pricing-row__badge annam-cr-pricing-row__badge--priority"><?php esc_html_e( 'Nổi bật', 'generatepress_child' ); ?></span>
+								<?php elseif ( $is_hot ) : ?>
 									<span class="annam-cr-pricing-row__badge annam-cr-pricing-row__badge--hot"><?php esc_html_e( '🔥 Tuyến hot', 'generatepress_child' ); ?></span>
 								<?php endif; ?>
 							</div>
@@ -111,7 +115,9 @@ $search_placeholder = $vehicle_label
 						</div>
 
 						<div class="annam-cr-pricing-row__route annam-cr-pricing-list__col annam-cr-pricing-list__col--route">
-							<?php if ( $is_hot ) : ?>
+							<?php if ( $is_priority ) : ?>
+								<span class="annam-cr-pricing-row__badge annam-cr-pricing-row__badge--priority annam-cr-pricing-row__badge--desktop"><?php esc_html_e( 'Nổi bật', 'generatepress_child' ); ?></span>
+							<?php elseif ( $is_hot ) : ?>
 								<span class="annam-cr-pricing-row__badge annam-cr-pricing-row__badge--hot annam-cr-pricing-row__badge--desktop"><?php esc_html_e( '🔥 Tuyến hot', 'generatepress_child' ); ?></span>
 							<?php endif; ?>
 							<span class="annam-cr-pricing-row__route-name"><?php echo esc_html( $label_display ); ?></span>

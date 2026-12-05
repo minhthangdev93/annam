@@ -8,16 +8,30 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Tuyến ưu tiên — luôn xếp đầu bảng giá và highlight mạnh nhất.
+ * Quảng Ninh = tuyến Hạ Long trên hub.
+ *
+ * @return string[] Route ids.
+ */
+function annam_car_rental_get_priority_route_ids() {
+	return array(
+		'sapa',
+		'quang-ninh',
+		'ninh-binh',
+	);
+}
+
+/**
  * Thứ tự hiển thị « Hành trình phổ biến » (tuyến hot).
  *
  * @return string[] Route ids.
  */
 function annam_car_rental_get_hot_route_display_order() {
 	return array(
-		'quang-ninh',
 		'sapa',
-		'ha-giang',
+		'quang-ninh',
 		'ninh-binh',
+		'ha-giang',
 		'thanh-hoa',
 	);
 }

@@ -96,6 +96,21 @@ if ( ! $hero_bg ) {
 		</div>
 	</section>
 
+	<?php if ( ! empty( $config['proof_bar'] ) && is_array( $config['proof_bar'] ) ) : ?>
+		<section class="annam-cr-proof-bar-wrap" aria-label="<?php esc_attr_e( 'Thông tin uy tín công ty', 'generatepress_child' ); ?>">
+			<div class="annam-cr-container">
+				<ul class="annam-cr-proof-bar">
+					<?php foreach ( $config['proof_bar'] as $proof ) : ?>
+						<li class="annam-cr-proof-bar__item">
+							<span class="annam-cr-proof-bar__label"><?php echo esc_html( $proof['label'] ?? '' ); ?></span>
+							<strong class="annam-cr-proof-bar__value"><?php echo esc_html( $proof['value'] ?? '' ); ?></strong>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+		</section>
+	<?php endif; ?>
+
 	<section class="annam-cr-section" id="loai-xe">
 		<div class="annam-cr-container">
 			<header class="annam-cr-section__head annam-cr-section__head--center">
@@ -200,6 +215,8 @@ if ( ! $hero_bg ) {
 			</ol>
 		</div>
 	</section>
+
+	<?php get_template_part( 'template-parts/car-rental-landing/part-trust-section' ); ?>
 
 	<?php if ( ! empty( $config['faq'] ) ) : ?>
 	<section class="annam-cr-section" id="faq">
