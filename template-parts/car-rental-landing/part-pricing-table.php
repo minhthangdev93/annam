@@ -127,7 +127,9 @@ $search_placeholder = $vehicle_label
 						<div class="annam-cr-pricing-row__footer">
 							<div class="annam-cr-pricing-row__price annam-cr-pricing-list__col annam-cr-pricing-list__col--price">
 								<p class="annam-cr-price-display">
-									<span class="annam-cr-price-display__prefix"><?php esc_html_e( 'Từ', 'generatepress_child' ); ?></span>
+									<?php if ( $price > 0 ) : ?>
+										<span class="annam-cr-price-display__prefix"><?php esc_html_e( 'Từ', 'generatepress_child' ); ?></span>
+									<?php endif; ?>
 									<strong class="annam-cr-price-display__amount"><?php echo esc_html( annam_car_rental_format_price( $price ) ); ?></strong>
 								</p>
 							</div>

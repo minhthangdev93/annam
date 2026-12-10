@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $vehicle_types = annam_car_rental_get_vehicle_types();
+unset( $vehicle_types['7-cho'] );
 $routes        = annam_car_rental_sort_routes_for_display( annam_car_rental_get_routes_raw() );
 $type_keys     = array_keys( $vehicle_types );
 $default_tab   = 'limousine-9-11';
@@ -72,10 +73,10 @@ $tab_labels = array(
 				<ul class="annam-cr-hub-price-list">
 					<?php foreach ( $routes as $route ) : ?>
 						<?php
-						$price = isset( $route['prices'][ $vkey ] ) ? (int) $route['prices'][ $vkey ] : 0;
-						if ( $price <= 0 ) {
+						if ( ! isset( $route['prices'] ) || ! array_key_exists( $vkey, $route['prices'] ) ) {
 							continue;
 						}
+						$price = max( 0, (int) $route['prices'][ $vkey ] );
 						$label_display = annam_car_rental_format_route_pricing_label( $route['label'] );
 						$is_priority   = annam_car_rental_is_priority_route( $route['id'] ?? '' );
 						$is_hot        = ! empty( $route['hot'] );

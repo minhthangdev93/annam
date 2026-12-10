@@ -14,7 +14,10 @@ require_once get_stylesheet_directory() . '/inc/car-rental-pricing-data.php';
  * @return string
  */
 function annam_car_rental_format_price( $amount ) {
-	$amount = max( 0, (int) $amount );
+	$amount = (int) $amount;
+	if ( $amount <= 0 ) {
+		return __( 'Liên hệ', 'generatepress_child' );
+	}
 	return number_format( $amount, 0, ',', '.' ) . 'đ';
 }
 
@@ -23,6 +26,10 @@ function annam_car_rental_format_price( $amount ) {
  * @return string
  */
 function annam_car_rental_format_price_from( $amount ) {
+	$amount = (int) $amount;
+	if ( $amount <= 0 ) {
+		return __( 'Liên hệ', 'generatepress_child' );
+	}
 	return sprintf(
 		/* translators: %s: formatted price */
 		__( 'Từ %s', 'generatepress_child' ),
@@ -171,10 +178,10 @@ function annam_car_rental_get_routes_for_vehicle( $vehicle_type ) {
 
 	$out = array();
 	foreach ( annam_car_rental_get_routes_raw() as $route ) {
-		$price = isset( $route['prices'][ $vehicle_type ] ) ? (int) $route['prices'][ $vehicle_type ] : 0;
-		if ( $price <= 0 ) {
+		if ( ! isset( $route['prices'] ) || ! array_key_exists( $vehicle_type, $route['prices'] ) ) {
 			continue;
 		}
+		$price  = max( 0, (int) $route['prices'][ $vehicle_type ] );
 		$parsed = annam_car_rental_parse_route_label( $route['label'] );
 		$out[]  = array(
 			'id'           => $route['id'],
@@ -207,7 +214,10 @@ function annam_car_rental_get_price_from( $vehicle_type ) {
 	}
 	$min = PHP_INT_MAX;
 	foreach ( $routes as $route ) {
-		$min = min( $min, (int) $route['price'] );
+		$p = (int) $route['price'];
+		if ( $p > 0 ) {
+			$min = min( $min, $p );
+		}
 	}
 	return PHP_INT_MAX === $min ? 0 : $min;
 }
