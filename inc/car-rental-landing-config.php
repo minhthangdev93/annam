@@ -121,12 +121,12 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 					'eyebrow'    => __( 'Dịch vụ thuê xe hợp đồng', 'generatepress_child' ),
 					'title'      => __( 'Thuê xe có lái', 'generatepress_child' ),
 					'title_accent' => __( 'uy tín, minh bạch giá', 'generatepress_child' ),
-					'subtitle'   => __( 'An Nam Discovery cung cấp đội xe từ 7 đến 45 chỗ, phục vụ du lịch, công tác và sự kiện trên toàn miền Bắc.', 'generatepress_child' ),
+					'subtitle'   => __( 'An Nam Discovery cung cấp đội xe từ 9 đến 45 chỗ, phục vụ du lịch, công tác và sự kiện trên toàn miền Bắc.', 'generatepress_child' ),
 					'price_from' => $hub_min_price > 0 ? annam_car_rental_format_price_from( $hub_min_price ) : '',
 					'price_unit' => __( '/ hành trình 2 chiều', 'generatepress_child' ),
 				),
 				'hero_badges' => array(
-					array( 'icon' => 'directions_bus', 'label' => __( 'Xe 7 đến 45 chỗ', 'generatepress_child' ) ),
+					array( 'icon' => 'directions_bus', 'label' => __( 'Xe 9 đến 45 chỗ', 'generatepress_child' ) ),
 					array( 'icon' => 'map', 'label' => __( 'Hơn 19 tuyến từ Hà Nội', 'generatepress_child' ) ),
 					array( 'icon' => 'check_circle', 'label' => __( 'Báo giá minh bạch, không phí ẩn', 'generatepress_child' ) ),
 				),
@@ -452,7 +452,7 @@ function annam_car_rental_get_hub_faq() {
 		),
 		array(
 			'question' => __( 'Tôi nên chọn loại xe nào?', 'generatepress_child' ),
-			'answer'   => __( '7 chỗ cho 4–6 khách; Limousine 9–11 cho đoàn VIP; 16 chỗ cho 8–15 khách; 29–45 chỗ cho đoàn lớn, tour và sự kiện.', 'generatepress_child' ),
+			'answer'   => __( 'Limousine 9–11 cho đoàn VIP 7–9 khách; 16 chỗ cho 8–15 khách; 29–45 chỗ cho đoàn lớn, tour và sự kiện.', 'generatepress_child' ),
 		),
 		array(
 			'question' => __( 'Giá trên bảng là giá chốt chưa?', 'generatepress_child' ),
