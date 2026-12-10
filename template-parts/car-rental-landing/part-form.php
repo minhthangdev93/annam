@@ -19,6 +19,10 @@ if ( ! annam_car_rental_is_valid_vehicle_type( $vehicle_type ) ) {
 }
 $notice       = annam_car_rental_get_notice();
 $types        = annam_car_rental_get_vehicle_types();
+// Ẩn 7 chỗ khỏi dropdown; chỉ giữ trên chính landing /thue-xe-7-cho/ để form trang đó vẫn đúng loại xe.
+if ( '7-cho' !== $vehicle_type ) {
+	unset( $types['7-cho'] );
+}
 $today        = wp_date( 'Y-m-d' );
 $form_id      = 'hero' === $variant ? 'annam-cr-booking' : 'annam-cr-booking-final';
 $is_compact   = 'final' === $variant;
