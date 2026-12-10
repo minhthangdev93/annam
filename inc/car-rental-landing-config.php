@@ -102,6 +102,9 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 	if ( 'hub' === $vehicle_type ) {
 		$hub_min_price = PHP_INT_MAX;
 		foreach ( array_keys( $types ) as $vkey ) {
+			if ( '7-cho' === $vkey ) {
+				continue; // Hub hides the 7-seat card and price; /thue-xe-7-cho/ stays live.
+			}
 			$p = annam_car_rental_get_price_from( $vkey );
 			if ( $p > 0 ) {
 				$hub_min_price = min( $hub_min_price, $p );
@@ -153,6 +156,9 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 			)
 		);
 		foreach ( $types as $key => $type ) {
+			if ( '7-cho' === $key ) {
+				continue;
+			}
 			$min = annam_car_rental_get_price_from( $key );
 			$config['vehicles'][] = array_merge(
 				$type,
