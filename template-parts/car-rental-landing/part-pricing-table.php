@@ -22,10 +22,10 @@ if ( empty( $routes ) ) {
 $vehicle_meta = $vehicle_label
 	? sprintf(
 		/* translators: %s: vehicle label e.g. Limousine 9–11 chỗ */
-		__( 'Xe %s, xuất phát từ Hà Nội', 'generatepress_child' ),
+		__( 'Xe %s · Đón trả tận nơi 2 chiều', 'generatepress_child' ),
 		$vehicle_label
 	)
-	: __( 'Xuất phát từ Hà Nội', 'generatepress_child' );
+	: __( 'Đón trả tận nơi 2 chiều', 'generatepress_child' );
 
 $price_col_label = $vehicle_label
 	? sprintf(
@@ -47,7 +47,7 @@ $search_placeholder = $vehicle_label
 	<div class="annam-cr-container">
 		<header class="annam-cr-section__head annam-cr-section__head--center">
 			<h2 class="annam-cr-section__title"><?php echo esc_html( $pricing_title ); ?></h2>
-			<p class="annam-cr-section__desc"><?php esc_html_e( 'Giá 2 chiều, xuất phát từ Hà Nội', 'generatepress_child' ); ?></p>
+			<p class="annam-cr-section__desc"><?php esc_html_e( 'Giá 2 chiều trọn gói (xăng xe, cao tốc, lái xe) — đón trả tận nơi linh hoạt cả 2 chiều', 'generatepress_child' ); ?></p>
 			<span class="annam-cr-section__accent" aria-hidden="true"></span>
 		</header>
 

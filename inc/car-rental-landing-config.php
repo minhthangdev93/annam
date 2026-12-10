@@ -45,7 +45,7 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 		'pricing_note' => array(
 			'included'    => __( 'lái xe, xăng dầu, cầu đường.', 'generatepress_child' ),
 			'excluded'    => __( 'VAT, phát sinh ngoài lịch trình.', 'generatepress_child' ),
-			'disclaimer'  => __( 'Giá trên là giá tham khảo cho hành trình 2 chiều, xuất phát từ Hà Nội. Giá thực tế có thể thay đổi theo điểm đón/trả cụ thể, thời gian thuê, thời gian chờ, số ngày đi và các phát sinh ngoài lịch trình.', 'generatepress_child' ),
+			'disclaimer'  => __( 'Giá trên là giá tham khảo cho hành trình 2 chiều (linh hoạt cả chiều đi và chiều về). Giá thực tế có thể thay đổi theo điểm đón/trả cụ thể, thời gian thuê, thời gian chờ, số ngày đi và các phát sinh ngoài lịch trình.', 'generatepress_child' ),
 		),
 		'form'         => array(
 			'title'           => __( 'Nhận báo giá nhanh', 'generatepress_child' ),
@@ -199,7 +199,7 @@ function annam_car_rental_get_landing_config( $vehicle_type = '' ) {
 				'title_accent' => $preset['title_accent'],
 				'subtitle'     => $preset['subtitle'],
 				'price_from'   => annam_car_rental_format_price_from( $min_price ),
-				'price_unit'   => __( '(2 chiều, từ Hà Nội)', 'generatepress_child' ),
+				'price_unit'   => __( '(2 chiều trọn gói, linh hoạt 2 đầu)', 'generatepress_child' ),
 			),
 			'hero_badges'   => $preset['badges'],
 			'pricing_title' => sprintf(
@@ -456,7 +456,7 @@ function annam_car_rental_get_hub_faq() {
 		),
 		array(
 			'question' => __( 'Giá trên bảng là giá chốt chưa?', 'generatepress_child' ),
-			'answer'   => __( 'Bảng giá là mức tham khảo (2 chiều, xuất phát từ Hà Nội). Báo giá chính xác sẽ được tư vấn theo ngày đi, điểm đón/trả, loại xe và thời gian chờ.', 'generatepress_child' ),
+			'answer'   => __( 'Bảng giá là mức tham khảo cho hành trình 2 chiều (đón trả linh hoạt cả 2 đầu). Báo giá chính xác sẽ được tư vấn theo ngày đi, điểm đón/trả, loại xe và thời gian chờ.', 'generatepress_child' ),
 		),
 		array(
 			'question' => __( 'Báo giá đã bao gồm những gì?', 'generatepress_child' ),

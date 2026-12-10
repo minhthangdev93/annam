@@ -65,7 +65,7 @@ $tab_labels = array(
 					<?php
 					printf(
 						/* translators: %s: vehicle label */
-						esc_html__( 'Giá %s — 2 chiều, xuất phát từ Hà Nội', 'generatepress_child' ),
+						esc_html__( 'Giá %s — 2 chiều trọn gói, đón trả tận nơi linh hoạt cả 2 chiều', 'generatepress_child' ),
 						esc_html( $type_label )
 					);
 					?>
