@@ -371,6 +371,10 @@ function annam_car_rental_get_related_vehicles( $current ) {
 	$types = annam_car_rental_get_vehicle_types();
 	$out   = array();
 	foreach ( $types as $key => $type ) {
+		// 7 chỗ chỉ hiện trên chính landing /thue-xe-7-cho/; các landing khác không gợi ý card này.
+		if ( '7-cho' === $key && $key !== $current ) {
+			continue;
+		}
 		$min = annam_car_rental_get_price_from( $key );
 		$out[] = array_merge(
 			$type,

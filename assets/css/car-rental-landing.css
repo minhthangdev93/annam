@@ -2823,12 +2823,13 @@ body.admin-bar.annam-car-rental-landing-page {
 }
 
 @media (min-width: 1280px) {
+	/* auto-fit: 4 cards (7 chỗ đã ẩn) stretch to full width; 5 cards on /thue-xe-7-cho/ stay in one row. */
 	.annam-cr-vehicle-grid:not(.annam-cr-vehicle-grid--hub) {
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 	}
 
 	.annam-cr-vehicle-grid--hub {
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 	}
 }
 
